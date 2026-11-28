@@ -191,7 +191,45 @@
         isLocaleChanging: false,
         htmlMode: false,
         htmlContent: '',
+        layoutMode: false,
         rtlLocales: ['ar', 'he', 'fa', 'ur'],
+
+        {{--
+            Quill rebuilds whatever it is given into its own document model, which only knows
+            paragraphs, headings, lists, links and pictures with a colour or an alignment. HTML
+            outside that set (a flex layout, an inline SVG, a styled h2) comes out stripped or
+            empty, and the stripped copy would be saved over the original. Such content opens
+            in the code view instead, untouched.
+        --}}
+        isQuillSafe(html) {
+            if (!html || !String(html).trim()) return true;
+            const tags = ['P', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'STRONG', 'B', 'EM', 'I', 'U', 'S', 'A', 'BR', 'SPAN', 'UL', 'OL', 'LI', 'IMG'];
+            const styles = ['color', 'background-color', 'background'];
+            const doc = new DOMParser().parseFromString('<body>' + html + '</body>', 'text/html');
+            for (const el of doc.body.querySelectorAll('*')) {
+                if (!tags.includes(el.tagName)) return false;
+                for (let i = 0; i < el.style.length; i++) {
+                    if (!styles.includes(el.style[i])) return false;
+                }
+            }
+            return true;
+        },
+
+        loadContent(html) {
+            this.layoutMode = !this.isQuillSafe(html);
+            if (this.layoutMode) {
+                this.htmlMode = true;
+                this.htmlContent = html;
+                return;
+            }
+            if (this.htmlMode) {
+                this.htmlContent = html;
+            }
+            {{-- Quill reports its own rebuild of the loaded HTML as an edit; keep it from being saved. --}}
+            this.isLocaleChanging = true;
+            this.quill.root.innerHTML = html;
+            setTimeout(() => { this.isLocaleChanging = false; }, 100);
+        },
 
         isRtl() {
             return this.rtlLocales.includes(this.currentLocale);
@@ -205,6 +243,8 @@
         },
 
         toggleHtmlMode() {
+            {{-- Leaving the code view would hand the layout to Quill, which strips it. --}}
+            if (this.layoutMode) return;
             this.htmlMode = !this.htmlMode;
             if (this.htmlMode) {
                 this.htmlContent = this.quill.root.innerHTML;
@@ -271,7 +311,7 @@
             window.quillInstance = this.quill;
     
             // Set initial content
-            this.quill.root.innerHTML = this.content;
+            this.loadContent(this.content);
             this.applyDirection();
 
             // Store initial content in cache
@@ -341,7 +381,12 @@
     
                     // Update the editor content
                     if (this.quill) {
-                        this.quill.root.innerHTML = newContent;
+                        const wasLayout = this.layoutMode;
+                        this.loadContent(newContent);
+                        {{-- A layout in the previous language forced the code view; a plain text here returns to the editor. --}}
+                        if (wasLayout && !this.layoutMode) {
+                            this.htmlMode = false;
+                        }
                         this.applyDirection();
                     }
     
@@ -358,6 +403,9 @@
             <div id="rich-text-editor-{{ $propertyName }}" class="dark:bg-gray-800 dark:text-white"></div>
         </div>
         <div x-show="htmlMode" x-cloak>
+            <p x-show="layoutMode" class="mb-2 text-xs text-amber-700 dark:text-amber-300">
+                {{ __('This section has its own design, so it opens as code. Change only the words and links between the tags.') }}
+            </p>
             <textarea
                 x-model="htmlContent"
                 @input="updateHtmlContent($event.target.value)"

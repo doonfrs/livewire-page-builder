@@ -473,5 +473,6 @@
     "Templates": "القوالب",
     "Default theme": "المظهر الافتراضي",
     "Theme card": "بطاقة المظهر",
-    "Preview image URL": "رابط صورة المعاينة"
+    "Preview image URL": "رابط صورة المعاينة",
+    "This section has its own design, so it opens as code. Change only the words and links between the tags.": "لهذا القسم تصميم خاص، لذلك يُفتح بصيغة الكود. غيّر الكلمات والروابط بين الوسوم فقط."
 }
