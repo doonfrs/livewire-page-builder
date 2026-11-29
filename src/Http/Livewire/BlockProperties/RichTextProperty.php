@@ -21,6 +21,9 @@ class RichTextProperty extends Component
 
     public $currentValue;
 
+    /** See Support\Properties\RichTextProperty::$wordsOnly. */
+    public $wordsOnly = false;
+
     // Multilingual support properties
     public $multilingual = true;
 

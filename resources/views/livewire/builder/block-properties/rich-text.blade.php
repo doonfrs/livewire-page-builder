@@ -285,6 +285,21 @@
 
         initEditor() {
             // Initialize Quill with appropriate modules
+            @if ($wordsOnly)
+            {{-- Words only: anything outside these formats is dropped as the editor loads or pastes. --}}
+            this.quill = new Quill('#rich-text-editor-{{ $propertyName }}', {
+                theme: 'snow',
+                formats: ['bold', 'italic', 'underline', 'strike', 'color', 'link'],
+                modules: {
+                    toolbar: [
+                        ['bold', 'italic', 'underline', 'strike'],
+                        [{ 'color': [] }],
+                        ['link'],
+                        ['clean']
+                    ]
+                }
+            });
+            @else
             this.quill = new Quill('#rich-text-editor-{{ $propertyName }}', {
                 theme: 'snow',
                 modules: {
@@ -321,6 +336,7 @@
                     ]
                 }
             });
+            @endif
     
             // Make quill instance globally available for the variables modal
             window.quillInstance = this.quill;

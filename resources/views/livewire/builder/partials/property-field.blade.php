@@ -51,7 +51,7 @@
         :block-id="$blockId" :update-target="$updateTarget ?? null" :key="'icon-property-' . $key" />
 @elseif($property['type'] === 'richtext')
     <livewire:block-properties.richtext-property :property-name="$property['name']" :property-label="$property['label']"
-        :current-value="$properties[$property['name']] ?? ''" :row-id="$rowId" :block-id="$blockId" :update-target="$updateTarget ?? null"
+        :words-only="$property['wordsOnly'] ?? false" :current-value="$properties[$property['name']] ?? ''" :row-id="$rowId" :block-id="$blockId" :update-target="$updateTarget ?? null"
         :key="'richtext-property-' . $key" />
 @elseif($property['type'] === 'simpletext')
     <livewire:block-properties.simpletext-property :property-name="$property['name']" :property-label="$property['label']"

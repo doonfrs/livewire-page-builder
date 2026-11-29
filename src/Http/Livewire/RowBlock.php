@@ -7,6 +7,7 @@ use Livewire\Attributes\On;
 use Trinavo\LivewirePageBuilder\Services\PageBuilderRender;
 use Trinavo\LivewirePageBuilder\Services\PageBuilderService;
 use Trinavo\LivewirePageBuilder\Support\Block;
+use Trinavo\LivewirePageBuilder\Support\Properties\CheckboxProperty;
 use Trinavo\LivewirePageBuilder\Support\Properties\SelectProperty;
 
 class RowBlock extends Block
@@ -46,6 +47,13 @@ class RowBlock extends Block
     public $desktopGap = null;
 
     public $contentAlign = 'content-center';
+
+    /**
+     * A nested row only: fill the height of the cell it sits in (a cell its row stretches
+     * beside a taller neighbour), so its blocks can line up within that height. Off, the
+     * row is as tall as its blocks.
+     */
+    public $fillHeight = false;
 
     public $isNested = false;
 
@@ -554,6 +562,9 @@ class RowBlock extends Block
             $propertiesWithoutSizing['desktopWidth'] = 'w-full';
 
             $classString = app(PageBuilderService::class)->getCssClassesFromProperties($propertiesWithoutSizing);
+            if (! empty($this->properties['fillHeight'])) {
+                $classString .= ' h-full';
+            }
         } else {
             // For top-level RowBlocks, include all properties including width
             $classString = app(PageBuilderService::class)->getCssClassesFromProperties($this->properties);
@@ -752,6 +763,7 @@ class RowBlock extends Block
                     'scroll' => __('Scroll'),
                 ],
             ),
+            new CheckboxProperty('fillHeight', __("Fill the cell's height (inside another row)"), defaultValue: $this->fillHeight),
             new SelectProperty(
                 name: 'contentAlign',
                 label: __('Content Alignment'),

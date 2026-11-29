@@ -16,6 +16,13 @@ class RichTextProperty extends BlockProperty
      */
     public array $localizedValues = [];
 
+    /**
+     * Words only: the editor offers bold, italic, underline, strike-through, colour and
+     * links, and keeps nothing else (no headings, lists, alignment or pictures). For a
+     * title or a line that sits inside a block's own markup.
+     */
+    public bool $wordsOnly = false;
+
     public function __construct(
         string $name,
         ?string $label = null,
@@ -66,11 +73,19 @@ class RichTextProperty extends BlockProperty
     /**
      * Quill's toolbar alone is most of the live edit sheet's default height, and what is
      * left over is not an editing surface. This is the one built-in widget that asks for
-     * the tall sheet; a plain textarea (SimpleTextProperty) fits in the short one.
+     * the tall sheet; a plain textarea (SimpleTextProperty) fits in the short one, and so
+     * does the words-only editor's one-row toolbar.
      */
     public function needsRoom(): bool
     {
-        return true;
+        return ! $this->wordsOnly;
+    }
+
+    public function wordsOnly(bool $value = true): static
+    {
+        $this->wordsOnly = $value;
+
+        return $this;
     }
 
     /**
@@ -94,6 +109,7 @@ class RichTextProperty extends BlockProperty
             'groupIcon' => $this->groupIcon,
             'groupColumns' => $this->groupColumns,
             'multilingual' => $this->multilingual,
+            'wordsOnly' => $this->wordsOnly,
         ];
 
         if ($this->multilingual) {
