@@ -46,7 +46,7 @@
             <button
                 type="button"
                 x-data="{}"
-                @click="$dispatch('toggle-html-mode')"
+                @click="$dispatch('toggle-html-mode', @js($propertyName))"
                 class="inline-flex items-center text-xs px-2 py-1 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-600 dark:text-gray-300 rounded-md transition-colors duration-200">
                 <x-heroicon-o-code-bracket class="w-4 h-4" />
             </button>
@@ -192,6 +192,7 @@
         htmlMode: false,
         htmlContent: '',
         layoutMode: false,
+        quillSafeRules: @js(\Trinavo\LivewirePageBuilder\Support\QuillSafeHtml::rules()),
         rtlLocales: ['ar', 'he', 'fa', 'ur'],
 
         {{--
@@ -202,17 +203,31 @@
             in the code view instead, untouched.
         --}}
         isQuillSafe(html) {
+            {{-- The same rules as QuillSafeHtml::check(), which guards the shipped themes. --}}
             if (!html || !String(html).trim()) return true;
-            const tags = ['P', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'STRONG', 'B', 'EM', 'I', 'U', 'S', 'A', 'BR', 'SPAN', 'UL', 'OL', 'LI', 'IMG'];
-            const styles = ['color', 'background-color', 'background'];
+            const rules = this.quillSafeRules;
             const doc = new DOMParser().parseFromString('<body>' + html + '</body>', 'text/html');
-            for (const el of doc.body.querySelectorAll('*')) {
-                if (!tags.includes(el.tagName)) return false;
-                for (let i = 0; i < el.style.length; i++) {
-                    if (!styles.includes(el.style[i])) return false;
+            const styleIsSafe = (style) => style.split(';').every((declaration) => {
+                const [property, ...rest] = declaration.split(':');
+                const name = (property || '').trim().toLowerCase();
+                return (name === '' && rest.join(':').trim() === '') || rules.styles.includes(name);
+            });
+            const classIsSafe = (classes, tag) => classes.split(/\s+/).filter(Boolean).every((c) =>
+                (tag === 'span' && c === 'ql-ui') || rules.classPrefixes.some((prefix) => c.startsWith(prefix)));
+
+            return [...doc.body.querySelectorAll('*')].every((el) => {
+                const tag = el.localName.toLowerCase();
+                const attributes = [...el.attributes].map((a) => [a.name.toLowerCase(), a.value]);
+                if (tag === 'img') {
+                    return rules.imageAttributes !== null && attributes.every(([name]) => rules.imageAttributes.includes(name));
                 }
-            }
-            return true;
+                if (!rules.tags.includes(tag)) return false;
+                return attributes.every(([name, value]) => {
+                    if (name === 'style') return styleIsSafe(value);
+                    if (name === 'class') return classIsSafe(value, tag);
+                    return (rules.tagAttributes[tag] || []).includes(name);
+                });
+            });
         },
 
         loadContent(html) {
@@ -398,7 +413,7 @@
                 });
             });
         }
-    }" x-init="initEditor()" @toggle-html-mode.window="toggleHtmlMode()">
+    }" x-init="initEditor()" @toggle-html-mode.window="if ($event.detail === @js($propertyName)) toggleHtmlMode()">
         <div x-show="!htmlMode" :dir="isRtl() ? 'rtl' : 'ltr'">
             <div id="rich-text-editor-{{ $propertyName }}" class="dark:bg-gray-800 dark:text-white"></div>
         </div>
