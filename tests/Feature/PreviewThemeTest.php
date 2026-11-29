@@ -106,11 +106,10 @@ class PreviewThemeTest extends TestCase
             'currentValue' => 'primary',
         ]);
 
-        // The current-value chip in the panel, plus one grid per colour group in the popover.
-        $expected = 1 + count($component->get('themeColors'));
-
+        // The current-value chip in the panel, plus the theme tab's grid template, which
+        // x-for stamps once per colour group (attributes included) when the palette opens.
         $this->assertSame(
-            $expected,
+            2,
             substr_count($component->html(), 'data-pb-theme data-theme="bloom-sense"'),
         );
     }

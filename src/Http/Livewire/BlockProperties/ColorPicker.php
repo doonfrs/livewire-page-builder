@@ -28,7 +28,12 @@ class ColorPicker extends Component
 
     public $activeTab = 'theme';
 
-    public $presetColors = [
+    /**
+     * The palettes are fixed, so they are constants rather than public properties: a public
+     * array is serialised into every picker's snapshot and sent back on every request, and a
+     * block like a products grid puts over a hundred pickers on one sheet.
+     */
+    protected const PRESET_COLORS = [
         'gray' => [
             'gray-50', 'gray-100', 'gray-200', 'gray-300', 'gray-400',
             'gray-500', 'gray-600', 'gray-700', 'gray-800', 'gray-900',
@@ -42,7 +47,7 @@ class ColorPicker extends Component
         'indigo' => ['indigo-300', 'indigo-400', 'indigo-500', 'indigo-600', 'indigo-700'],
     ];
 
-    public $themeColors = [
+    protected const THEME_COLORS = [
         'base' => [
             'base-100', 'base-200', 'base-300', 'base-content',
         ],
@@ -155,9 +160,31 @@ class ColorPicker extends Component
         $this->dispatchBlockPropertyUpdate($this->propertyName, $this->currentValue);
     }
 
+    /**
+     * Both palettes as [tab => [['label' => ..., 'colors' => [...]], ...]], for the view.
+     *
+     * The swatches are drawn in the browser from this, and only once the palette is first
+     * opened. Rendered as markup they were ~70 buttons per picker, sent and initialised for
+     * every picker on the sheet whether or not anyone ever opened it.
+     */
+    public function palette(): array
+    {
+        $groups = fn (array $palette) => array_map(
+            fn (string $group, array $colors) => ['label' => __(ucfirst($group)), 'colors' => $colors],
+            array_keys($palette),
+            $palette,
+        );
+
+        return [
+            'theme' => $groups(self::THEME_COLORS),
+            'tailwind' => $groups(self::PRESET_COLORS),
+        ];
+    }
+
     public function render()
     {
         return view('page-builder::livewire.builder.block-properties.color-picker', [
+            'palette' => $this->palette(),
             // A swatch has to show the colour the visitor will get. The popover is
             // teleported to <body> and the trigger sits in the panel, so neither
             // inherits the canvas theme and both have to name it themselves.

@@ -66,4 +66,66 @@ class ColorPickerTest extends TestCase
             ->call('selectColor', 'primary')
             ->assertSet('currentValue', 'primary');
     }
+
+    /*
+     * A products grid puts 119 pickers on one live edit sheet. With every palette rendered
+     * as markup that sheet was 9 MB and took seconds to open on a phone, so the swatches are
+     * shipped as data and only drawn in the browser once a palette is opened.
+     */
+    #[Test]
+    public function its_swatches_are_not_rendered_until_the_palette_is_opened(): void
+    {
+        $html = Livewire::test(ColorPicker::class, [
+            'propertyName' => 'text_color',
+            'propertyLabel' => 'Text Color',
+            'currentValue' => '',
+        ])->html();
+
+        $this->assertStringContainsString('x-if="rendered"', $html);
+        $this->assertStringContainsString('x-for="color in group.colors"', $html);
+        // Keyed by position: labels are translated, and Arabic gives Base and Primary the
+        // same word, so a label key made Alpine drop the Base group.
+        $this->assertStringContainsString('x-for="(group, i) in palette.theme" :key="i"', $html);
+        $this->assertStringNotContainsString("selectColor('primary')", $html);
+        $this->assertStringNotContainsString('bg-indigo-500', $html);
+        $this->assertStringNotContainsString('color-selected', $html);
+        $this->assertLessThan(20000, strlen($html));
+    }
+
+    #[Test]
+    public function its_palette_reaches_the_browser_as_data_with_translated_group_labels(): void
+    {
+        $component = Livewire::test(ColorPicker::class, [
+            'propertyName' => 'text_color',
+            'propertyLabel' => 'Text Color',
+            'currentValue' => '',
+        ]);
+
+        $palette = $component->instance()->palette();
+
+        $this->assertSame(['theme', 'tailwind'], array_keys($palette));
+        $this->assertSame(['label' => __('Primary'), 'colors' => ['primary', 'primary-content']], $palette['theme'][1]);
+        $this->assertContains('indigo-500', $palette['tailwind'][7]['colors']);
+        // @js() escapes the JSON for an attribute; the colour names survive it untouched.
+        $this->assertStringContainsString('indigo-500', $component->html());
+    }
+
+    /*
+     * Public arrays are serialised into the snapshot of every picker on the sheet and sent
+     * back on every request; the palettes never change, so they stay off it.
+     */
+    #[Test]
+    public function the_palettes_are_not_part_of_its_snapshot(): void
+    {
+        $component = Livewire::test(ColorPicker::class, [
+            'propertyName' => 'text_color',
+            'propertyLabel' => 'Text Color',
+            'currentValue' => '',
+        ]);
+
+        $data = $component->snapshot['data'];
+
+        $this->assertArrayNotHasKey('presetColors', $data);
+        $this->assertArrayNotHasKey('themeColors', $data);
+    }
 }

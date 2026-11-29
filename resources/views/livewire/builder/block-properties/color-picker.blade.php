@@ -8,6 +8,9 @@
     --}}
     <div x-data="{
         isOpen: false,
+        {{-- Nothing inside the palette exists until it is first opened, see the x-if below. --}}
+        rendered: false,
+        palette: @js($palette),
         currentValue: $wire.entangle('currentValue'),
         customColor: $wire.entangle('customColor'),
         opacity: $wire.entangle('opacity'),
@@ -72,12 +75,17 @@
                 return;
             }
             this.positionPopover();
+            this.rendered = true;
             this.isOpen = true;
             $wire.showModal = true;
         },
         closePopover() {
             this.isOpen = false;
             $wire.showModal = false;
+        },
+        pick(color) {
+            this.closePopover();
+            $wire.selectColor(color);
         },
         customColorDebounce: null,
         applyCustomColorWithDebounce(color) {
@@ -119,6 +127,13 @@
                 :style="popoverStyle()"
                 class="fixed z-[9999] flex flex-col rounded-lg shadow-lg bg-white dark:bg-gray-800 ring-1 ring-black/5">
 
+                {{-- Built on first open and kept after, so closing still plays its transition.
+                     A block can put a hundred pickers on one sheet (a products grid has 119), and
+                     rendering every palette up front made that sheet 9 MB of markup that took
+                     seconds to open on a phone. `contents` keeps the children in this flex column. --}}
+                <template x-if="rendered">
+                <div class="contents">
+
                 <!-- Popover Header -->
                 <div class="flex shrink-0 items-center justify-between p-2 border-b border-gray-200 dark:border-gray-700">
                     <h3 class="text-xs font-medium text-gray-900 dark:text-gray-100">{{ __('Select Color') }}</h3>
@@ -151,66 +166,42 @@
                 <div class="min-h-0 flex-1 overflow-y-auto p-2">
                     <!-- Theme Colors Tab -->
                     <div x-show="activeTab === 'theme'">
-                        @foreach ($themeColors as $colorGroup => $colors)
+                        <template x-for="(group, i) in palette.theme" :key="i">
                             <div class="mb-2">
-                                <h4 class="text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
-                                    {{ __(ucfirst($colorGroup)) }}</h4>
+                                <h4 class="text-xs font-medium text-gray-600 dark:text-gray-400 mb-1" x-text="group.label"></h4>
                                 {{-- Themed per grid, not per tab: the swatches and their labels become a
                                      strip of the host's site, while the group headings stay part of the
                                      editor's own panel. --}}
                                 <div {!! $previewThemeAttributes !!} class="grid grid-cols-4 gap-1 rounded-sm">
-                                    @foreach ($colors as $color)
-                                        <button wire:click="selectColor('{{ $color }}'); $dispatch('color-selected')"
-                                            @color-selected.window="closePopover()"
+                                    <template x-for="color in group.colors" :key="color">
+                                        <button type="button" @click="pick(color)"
                                             class="flex flex-col items-center p-1 rounded border border-gray-200 dark:border-gray-700 transition-all hover:bg-gray-50 dark:hover:bg-gray-700">
-                                            <div
-                                                class="w-full h-5 rounded-sm border border-gray-300 dark:border-gray-600 bg-{{ $color }}">
-                                            </div>
-                                            <span class="text-[10px] mt-1 truncate">{{ $color }}</span>
+                                            <div class="w-full h-5 rounded-sm border border-gray-300 dark:border-gray-600"
+                                                :class="'bg-' + color"></div>
+                                            <span class="text-[10px] mt-1 truncate" x-text="color"></span>
                                         </button>
-                                    @endforeach
+                                    </template>
                                 </div>
                             </div>
-                        @endforeach
+                        </template>
                     </div>
 
                     <!-- Tailwind Colors Tab -->
                     <div x-show="activeTab === 'tailwind'">
-                        <!-- Gray Colors -->
-                        <div class="mb-2">
-                            <h4 class="text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">{{ __('Gray') }}</h4>
-                            <div class="grid grid-cols-5 gap-1">
-                                @foreach ($presetColors['gray'] as $color)
-                                    <button wire:click="selectColor('{{ $color }}'); $dispatch('color-selected')"
-                                        @color-selected.window="closePopover()"
-                                        class="w-full h-10 rounded-sm border border-gray-300 dark:border-gray-600 transition-all hover:scale-105 hover:shadow bg-{{ $color }} flex items-end justify-center pb-1"
-                                        title="{{ ucwords(str_replace('-', ' ', $color)) }}">
-                                        <span
-                                            class="text-[9px] text-white text-shadow">{{ explode('-', $color)[1] }}</span>
-                                    </button>
-                                @endforeach
-                            </div>
-                        </div>
-
-                        <!-- Other Color Groups -->
-                        @foreach (['red', 'blue', 'green', 'yellow', 'pink', 'purple', 'indigo'] as $colorGroup)
+                        <template x-for="(group, i) in palette.tailwind" :key="i">
                             <div class="mb-2">
-                                <h4 class="text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
-                                    {{ __(ucfirst($colorGroup)) }}</h4>
+                                <h4 class="text-xs font-medium text-gray-600 dark:text-gray-400 mb-1" x-text="group.label"></h4>
                                 <div class="grid grid-cols-5 gap-1">
-                                    @foreach ($presetColors[$colorGroup] as $color)
-                                        <button
-                                            wire:click="selectColor('{{ $color }}'); $dispatch('color-selected')"
-                                            @color-selected.window="closePopover()"
-                                            class="w-full h-10 rounded-sm border border-gray-300 dark:border-gray-600 transition-all hover:scale-105 hover:shadow bg-{{ $color }} flex items-end justify-center pb-1"
-                                            title="{{ ucwords(str_replace('-', ' ', $color)) }}">
-                                            <span
-                                                class="text-[9px] text-white text-shadow">{{ explode('-', $color)[1] }}</span>
+                                    <template x-for="color in group.colors" :key="color">
+                                        <button type="button" @click="pick(color)"
+                                            class="w-full h-10 rounded-sm border border-gray-300 dark:border-gray-600 transition-all hover:scale-105 hover:shadow flex items-end justify-center pb-1"
+                                            :class="'bg-' + color" :title="getColorName(color)">
+                                            <span class="text-[9px] text-white text-shadow" x-text="color.split('-')[1]"></span>
                                         </button>
-                                    @endforeach
+                                    </template>
                                 </div>
                             </div>
-                        @endforeach
+                        </template>
                     </div>
 
                     <!-- Custom Color Picker Tab -->
@@ -257,6 +248,8 @@
                         {{ __('Close') }}
                     </button>
                 </div>
+                </div>
+                </template>
             </div>
         </template>
     </div>
