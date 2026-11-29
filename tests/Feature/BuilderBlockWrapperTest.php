@@ -91,4 +91,22 @@ class BuilderBlockWrapperTest extends TestCase
         $this->assertStringContainsString('w-1/2', $component->get('cssClasses'));
         $this->assertStringNotContainsString('w-full', $component->get('cssClasses'));
     }
+
+    /** @test */
+    public function a_block_given_a_height_fills_it_in_the_builder_as_on_the_storefront(): void
+    {
+        // Every wrapper between the sized box and the block passes the height down, so a
+        // block drawn at h-full (a banner given a height) fills it instead of shrinking.
+        $html = Livewire::test(BuilderBlock::class, [
+            'blockAlias' => 'page-builder-trinavo-livewire-page-builder-blocks-spacer',
+            'blockId' => 'test-block-id',
+            'rowId' => 'test-row-id',
+            'properties' => ['desktopHeight' => 640],
+            'blocks' => [],
+            'editMode' => true,
+        ])->html();
+
+        $this->assertStringContainsString('class="cursor-pointer h-full"', $html);
+        $this->assertStringContainsString('class="builder-block relative h-full content-center"', $html);
+    }
 }

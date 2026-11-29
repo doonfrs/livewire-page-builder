@@ -85,10 +85,13 @@
             @endif
         </div>
     @else
-        <!-- For regular blocks, use the normal click handling -->
-        <div class="cursor-pointer" wire:click="blockSelected()"
+        <!-- For regular blocks, use the normal click handling. Both wrappers pass the
+             block's height down and centre it, as the storefront's wrapper does: without
+             h-full a block sized to fill its height (a banner given a height) shrank to its
+             own content and sat centred in an empty box. -->
+        <div class="cursor-pointer h-full" wire:click="blockSelected()"
             @click.capture="if (longPressed) { $event.preventDefault(); $event.stopPropagation(); longPressed = false; }">
-            <div class="builder-block relative">
+            <div class="builder-block relative h-full content-center">
                 @if (!$classExists)
                     <div class="text-red-500">{{ __('Unknown block') }}: {{ $blockAlias }}</div>
                 @else
