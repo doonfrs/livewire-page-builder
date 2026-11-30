@@ -1,0 +1,11 @@
+main .mx-auto .@container {font-size:0}
+  div .inline-block .content-center .w-full
+    div .flex .flex-row .justify-center .w-full .h-full
+      div .inline-block .pt-4 .pr-4 .pb-4 .pl-4 .content-center .w-full
+        div .h-full .w-full {font-size:initial}
+          div .block .mx-auto .content-center .w-full {font-size:initial}
+            div .row-blocks .flex .flex-row .justify-center .w-full .h-full
+              div .inline-block .content-center .w-1/2
+                [a]
+              div .inline-block .content-center .w-1/2
+                [b]

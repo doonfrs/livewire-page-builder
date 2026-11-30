@@ -1,0 +1,41 @@
+{
+  "about": "A column row centring blocks of different widths.",
+  "rows": {
+    "r1": {
+      "properties": {
+        "flex": "col",
+        "alignItems": "items-center"
+      },
+      "blocks": {
+        "a": {
+          "alias": "lab-box",
+          "properties": {
+            "label": "a",
+            "boxHeight": "40",
+            "mobileWidth": "w-1/2",
+            "tabletWidth": "w-1/2",
+            "desktopWidth": "w-1/2"
+          }
+        },
+        "b": {
+          "alias": "lab-box",
+          "properties": {
+            "label": "b",
+            "boxHeight": "40",
+            "mobileWidth": "w-full",
+            "tabletWidth": "w-full",
+            "desktopWidth": "w-full"
+          }
+        },
+        "c": {
+          "alias": "lab-box",
+          "properties": {
+            "label": "c",
+            "boxHeight": "40",
+            "boxWidth": "120"
+          }
+        }
+      }
+    }
+  }
+}

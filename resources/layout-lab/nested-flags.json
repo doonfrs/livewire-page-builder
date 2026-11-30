@@ -1,0 +1,88 @@
+{
+  "about": "Rows inside a flex row: drawn as a block (blockWhenNested), centred (selfCentered), and filling the height of a tall neighbour (fillHeight).",
+  "rows": {
+    "r1": {
+      "properties": {
+        "alignItems": "items-stretch"
+      },
+      "blocks": {
+        "tall": {
+          "alias": "lab-box",
+          "properties": {
+            "label": "tall",
+            "boxHeight": "160",
+            "mobileWidth": "w-1/4",
+            "tabletWidth": "w-1/4",
+            "desktopWidth": "w-1/4"
+          }
+        },
+        "blockrow": {
+          "alias": "row",
+          "properties": {
+            "mobileWidth": "w-1/4",
+            "tabletWidth": "w-1/4",
+            "desktopWidth": "w-1/4",
+            "blockWhenNested": true
+          },
+          "blocks": {
+            "a": {
+              "alias": "lab-box",
+              "properties": {
+                "label": "a",
+                "boxHeight": "40",
+                "mobileWidth": "w-full",
+                "tabletWidth": "w-full",
+                "desktopWidth": "w-full"
+              }
+            }
+          }
+        },
+        "centred": {
+          "alias": "row",
+          "properties": {
+            "mobileWidth": "w-1/4",
+            "tabletWidth": "w-1/4",
+            "desktopWidth": "w-1/4",
+            "selfCentered": true
+          },
+          "blocks": {
+            "b": {
+              "alias": "lab-box",
+              "properties": {
+                "label": "b",
+                "boxHeight": "40",
+                "mobileWidth": "w-full",
+                "tabletWidth": "w-full",
+                "desktopWidth": "w-full"
+              }
+            }
+          }
+        },
+        "fill": {
+          "alias": "row",
+          "properties": {
+            "mobileWidth": "w-1/4",
+            "tabletWidth": "w-1/4",
+            "desktopWidth": "w-1/4",
+            "fillHeight": true,
+            "flex": "col",
+            "justifyContent": "justify-end",
+            "backgroundColor": "#bbf7d0"
+          },
+          "blocks": {
+            "c": {
+              "alias": "lab-box",
+              "properties": {
+                "label": "c",
+                "boxHeight": "40",
+                "mobileWidth": "w-full",
+                "tabletWidth": "w-full",
+                "desktopWidth": "w-full"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

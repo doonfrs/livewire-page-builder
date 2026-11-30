@@ -1,0 +1,19 @@
+div .mx-auto .@container {font-size:0}
+  div .border .relative .block .mx-auto .content-center .w-full {font-size:initial}
+    div .h-full
+      div .row-blocks .pt-10 .pb-10 .flex .flex-row .justify-center .w-full .h-full {font-size:0}
+        div .hidden .@3xl:block .content-center .w-1/3 .border {font-size:initial}
+          div .relative .h-full .content-center
+            div .h-full
+              div .relative .h-full .content-center
+                [phone-hidden]
+        div .block .@3xl:hidden .@7xl:block .content-center .w-1/3 .border {font-size:initial}
+          div .relative .h-full .content-center
+            div .h-full
+              div .relative .h-full .content-center
+                [tablet-hidden]
+        div .block .@7xl:hidden .content-center .w-1/3 .border {font-size:initial}
+          div .relative .h-full .content-center
+            div .h-full
+              div .relative .h-full .content-center
+                [computer-hidden]

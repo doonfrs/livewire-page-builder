@@ -1,0 +1,20 @@
+div .mx-auto .@container {font-size:0}
+  div .border .relative .block .mx-auto .content-center .w-full {font-size:initial}
+    div .h-full
+      div .row-blocks .pt-10 .pb-10 .flex .flex-row .justify-center .w-full .h-full {font-size:0}
+        div .inline-block .pt-4 .pr-4 .pb-4 .pl-4 .content-center .w-full .border {font-size:initial}
+          div .relative .h-full .content-center
+            div .relative .h-full
+              div .border .relative .block .mx-auto .content-center .w-full {font-size:initial}
+                div .relative .h-full
+                  div .row-blocks .pt-10 .pb-10 .flex .flex-row .justify-center .w-full .h-full {font-size:0}
+                    div .inline-block .content-center .w-1/2 .border {font-size:initial}
+                      div .relative .h-full .content-center
+                        div .h-full
+                          div .relative .h-full .content-center
+                            [a]
+                    div .inline-block .content-center .w-1/2 .border {font-size:initial}
+                      div .relative .h-full .content-center
+                        div .h-full
+                          div .relative .h-full .content-center
+                            [b]

@@ -1,0 +1,106 @@
+{
+  "about": "The tile strip with its scrollbar hidden and its tiles spread out when they fit (justify-between).",
+  "rows": {
+    "r1": {
+      "properties": {
+        "flexWrap": "nowrap",
+        "overflowX": "auto",
+        "scrollbarHidden": true,
+        "justifyContent": "justify-between",
+        "mobileGap": "3",
+        "tabletGap": "3",
+        "desktopGap": "3"
+      },
+      "blocks": {
+        "s1": {
+          "alias": "lab-box",
+          "properties": {
+            "label": "s1",
+            "boxHeight": "96",
+            "mobileWidth": "w-[84px]",
+            "tabletWidth": "w-[84px]",
+            "desktopWidth": "w-[112px]",
+            "flexSize": "fixed"
+          }
+        },
+        "s2": {
+          "alias": "lab-box",
+          "properties": {
+            "label": "s2",
+            "boxHeight": "96",
+            "mobileWidth": "w-[84px]",
+            "tabletWidth": "w-[84px]",
+            "desktopWidth": "w-[112px]",
+            "flexSize": "fixed"
+          }
+        },
+        "s3": {
+          "alias": "lab-box",
+          "properties": {
+            "label": "s3",
+            "boxHeight": "96",
+            "mobileWidth": "w-[84px]",
+            "tabletWidth": "w-[84px]",
+            "desktopWidth": "w-[112px]",
+            "flexSize": "fixed"
+          }
+        },
+        "s4": {
+          "alias": "lab-box",
+          "properties": {
+            "label": "s4",
+            "boxHeight": "96",
+            "mobileWidth": "w-[84px]",
+            "tabletWidth": "w-[84px]",
+            "desktopWidth": "w-[112px]",
+            "flexSize": "fixed"
+          }
+        },
+        "s5": {
+          "alias": "lab-box",
+          "properties": {
+            "label": "s5",
+            "boxHeight": "96",
+            "mobileWidth": "w-[84px]",
+            "tabletWidth": "w-[84px]",
+            "desktopWidth": "w-[112px]",
+            "flexSize": "fixed"
+          }
+        },
+        "s6": {
+          "alias": "lab-box",
+          "properties": {
+            "label": "s6",
+            "boxHeight": "96",
+            "mobileWidth": "w-[84px]",
+            "tabletWidth": "w-[84px]",
+            "desktopWidth": "w-[112px]",
+            "flexSize": "fixed"
+          }
+        },
+        "s7": {
+          "alias": "lab-box",
+          "properties": {
+            "label": "s7",
+            "boxHeight": "96",
+            "mobileWidth": "w-[84px]",
+            "tabletWidth": "w-[84px]",
+            "desktopWidth": "w-[112px]",
+            "flexSize": "fixed"
+          }
+        },
+        "s8": {
+          "alias": "lab-box",
+          "properties": {
+            "label": "s8",
+            "boxHeight": "96",
+            "mobileWidth": "w-[84px]",
+            "tabletWidth": "w-[84px]",
+            "desktopWidth": "w-[112px]",
+            "flexSize": "fixed"
+          }
+        }
+      }
+    }
+  }
+}

@@ -12,6 +12,7 @@ use Trinavo\LivewirePageBuilder\Blocks\Spacer;
 use Trinavo\LivewirePageBuilder\Http\Livewire\BuilderPageBlock;
 use Trinavo\LivewirePageBuilder\Http\Livewire\RowBlock;
 use Trinavo\LivewirePageBuilder\Support\Block;
+use Trinavo\LivewirePageBuilder\Support\LayoutLab\LabBox;
 
 class PageBuilderService
 {
@@ -75,6 +76,10 @@ class PageBuilderService
         $blocks[] = SimpleText::class;
         $blocks[] = IconBlock::class;
         $blocks[] = RowBlock::class;
+        // The layout lab's measuring box, for tests and local development only.
+        if (config('page-builder.layout_lab', false)) {
+            $blocks[] = LabBox::class;
+        }
 
         return $blocks;
     }
@@ -237,7 +242,22 @@ class PageBuilderService
     {
         $classes = [];
         $flex = $properties['flex'] ?? 'row';  // Default to 'row' to match RowBlock default
-        if ($flex && $flex !== 'none') {
+        if ($flex === 'grid') {
+            // A grid: equal columns per screen, the gap between them never added to their
+            // widths. Flex wrap and justify do not apply; align items does.
+            $classes[] = 'grid';
+            $columns = [];
+            foreach (['Mobile' => '', 'Tablet' => '@3xl:', 'Desktop' => '@7xl:'] as $screen => $prefix) {
+                $count = (int) ($properties["gridColumns{$screen}"] ?? 0);
+                $count = in_array($count, RowBlock::GRID_COLUMNS, true) ? $count : 1;
+                if ($columns === [] || end($columns) !== $count) {
+                    $classes[] = "{$prefix}grid-cols-{$count}";
+                }
+                $columns[] = $count;
+            }
+            $flex = null;
+            $classes = array_merge($classes, $this->gridAlignClasses($properties));
+        } elseif ($flex && $flex !== 'none') {
             $classes[] = "flex flex-{$flex}";
         }
 
@@ -324,9 +344,22 @@ class PageBuilderService
             $classes[] = 'mx-auto';
         }
 
+        // A row that scrolls sideways without showing a scrollbar (a strip of tiles).
+        if (! empty($properties['scrollbarHidden'])) {
+            $classes[] = '[scrollbar-width:none]';
+        }
+
         $classes[] = 'h-full';
 
         return implode(' ', $classes);
+    }
+
+    /** align-items for a grid row (the flex branch below adds it for flex rows). */
+    private function gridAlignClasses(array $properties): array
+    {
+        $alignItems = $properties['alignItems'] ?? '';
+
+        return $alignItems !== '' ? [$alignItems] : [];
     }
 
     public function getCssClassesFromProperties(array $properties, bool $isRow = false): ?string
@@ -397,6 +430,16 @@ class PageBuilderService
 
         if ($selfCentered) {
             $classes[] = 'mx-auto';
+        }
+
+        // Sizing in a flex row (Block::$flexSize). A growing block may also shrink below
+        // its content (min-w-0); a fixed one never shrinks.
+        $flexSize = $properties['flexSize'] ?? '';
+        if ($flexSize === 'grow') {
+            $classes[] = 'grow';
+            $classes[] = 'min-w-0';
+        } elseif ($flexSize === 'fixed') {
+            $classes[] = 'shrink-0';
         }
 
         // Add responsive padding classes

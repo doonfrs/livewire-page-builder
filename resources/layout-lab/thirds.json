@@ -1,0 +1,82 @@
+{
+  "about": "Three thirds with no gap fill the row; with a gap the third one wraps (today: widths do not leave room for the gap).",
+  "rows": {
+    "r1": {
+      "properties": {
+        "flexWrap": "wrap"
+      },
+      "blocks": {
+        "a": {
+          "alias": "lab-box",
+          "properties": {
+            "label": "a",
+            "boxHeight": "40",
+            "mobileWidth": "w-1/3",
+            "tabletWidth": "w-1/3",
+            "desktopWidth": "w-1/3"
+          }
+        },
+        "b": {
+          "alias": "lab-box",
+          "properties": {
+            "label": "b",
+            "boxHeight": "40",
+            "mobileWidth": "w-1/3",
+            "tabletWidth": "w-1/3",
+            "desktopWidth": "w-1/3"
+          }
+        },
+        "c": {
+          "alias": "lab-box",
+          "properties": {
+            "label": "c",
+            "boxHeight": "40",
+            "mobileWidth": "w-1/3",
+            "tabletWidth": "w-1/3",
+            "desktopWidth": "w-1/3"
+          }
+        }
+      }
+    },
+    "r2": {
+      "properties": {
+        "flexWrap": "wrap",
+        "mobileGap": "4",
+        "tabletGap": "4",
+        "desktopGap": "4"
+      },
+      "blocks": {
+        "d": {
+          "alias": "lab-box",
+          "properties": {
+            "label": "d",
+            "boxHeight": "40",
+            "mobileWidth": "w-1/3",
+            "tabletWidth": "w-1/3",
+            "desktopWidth": "w-1/3"
+          }
+        },
+        "e": {
+          "alias": "lab-box",
+          "properties": {
+            "label": "e",
+            "boxHeight": "40",
+            "mobileWidth": "w-1/3",
+            "tabletWidth": "w-1/3",
+            "desktopWidth": "w-1/3"
+          }
+        },
+        "f": {
+          "alias": "lab-box",
+          "properties": {
+            "label": "f",
+            "boxHeight": "40",
+            "mobileWidth": "w-1/3",
+            "tabletWidth": "w-1/3",
+            "desktopWidth": "w-1/3"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,27 @@
+main .mx-auto .@container {font-size:0}
+  div .inline-block .content-center .w-full
+    div .grid .grid-cols-2 .@3xl:grid-cols-3 .@7xl:grid-cols-4 .w-full .gap-4 .@3xl:gap-4 .@7xl:gap-4 .h-full
+      div .inline-block .content-center .w-auto
+        div .h-full .w-full .content-center {font-size:initial}
+          [g1]
+      div .inline-block .content-center .w-auto
+        div .h-full .w-full .content-center {font-size:initial}
+          [g2]
+      div .inline-block .content-center .w-auto
+        div .h-full .w-full .content-center {font-size:initial}
+          [g3]
+      div .inline-block .content-center .w-auto
+        div .h-full .w-full .content-center {font-size:initial}
+          [g4]
+      div .inline-block .content-center .w-auto
+        div .h-full .w-full .content-center {font-size:initial}
+          [g5]
+      div .inline-block .content-center .w-auto
+        div .h-full .w-full .content-center {font-size:initial}
+          [g6]
+      div .inline-block .content-center .w-auto
+        div .h-full .w-full .content-center {font-size:initial}
+          [g7]
+      div .hidden .content-center .w-auto
+        div .h-full .w-full .content-center {font-size:initial}
+          [gone]

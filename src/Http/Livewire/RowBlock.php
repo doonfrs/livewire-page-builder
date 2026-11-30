@@ -20,6 +20,15 @@ class RowBlock extends Block
 
     public ?string $blockAlias = null;
 
+    /** Column counts a grid row offers (the host's CSS build must hold grid-cols-N for each). */
+    public const GRID_COLUMNS = [1, 2, 3, 4, 5, 6, 8];
+
+    /**
+     * Properties a nested row leaves to its wrapper when it asks to draw its box once. Its
+     * corners stay, or its own background would show square corners in a rounded wrapper.
+     */
+    private const BOX_PROPERTY = '/^(?:(?:mobile|tablet|desktop)(?:Padding|Margin)|border(?!\w*Radius)|boxShadow)/';
+
     public $cssClasses;
 
     public $inlineStyles;
@@ -48,12 +57,22 @@ class RowBlock extends Block
 
     public $contentAlign = 'content-center';
 
+    /** Columns when the row is a grid (`flex` = grid), per screen. */
+    public $gridColumnsMobile = '2';
+
+    public $gridColumnsTablet = '3';
+
+    public $gridColumnsDesktop = '4';
+
     /**
      * A nested row only: fill the height of the cell it sits in (a cell its row stretches
      * beside a taller neighbour), so its blocks can line up within that height. Off, the
      * row is as tall as its blocks.
      */
     public $fillHeight = false;
+
+    /** A row that scrolls sideways (Overflow X: auto) draws no scrollbar. */
+    public $scrollbarHidden = false;
 
     public $isNested = false;
 
@@ -63,6 +82,12 @@ class RowBlock extends Block
      * row inside a page row does through its wrapper. Others stay full width, as before.
      */
     public $unwrapped = false;
+
+    /**
+     * Editor only: this row sits in a nested row, and its wrapper draws its whole box (see
+     * BuilderBlock::$inNestedRow), as the storefront draws it once.
+     */
+    public $boxOnWrapper = false;
 
     public function getPageBuilderCategory(): string
     {
@@ -561,7 +586,7 @@ class RowBlock extends Block
         if ($this->isNested) {
             // For nested RowBlocks, don't include width/sizing properties as they're applied to the BuilderBlock wrapper
             // But ensure the nested row takes full width for proper control centering
-            $propertiesWithoutSizing = $this->properties;
+            $propertiesWithoutSizing = $this->ownBoxProperties();
 
             // Force full width for nested rows to ensure controls are centered properly,
             // unless nothing around this row would draw the width it asks to keep.
@@ -589,9 +614,25 @@ class RowBlock extends Block
         return $classString;
     }
 
+    /**
+     * The properties this row draws its own box from. A nested row inside a wrapper (a page
+     * row's block wrapper, or the editor's) gets its padding, margins, border and shadow
+     * drawn by that wrapper as well, so they show twice. One that asks (`boxOnce`) leaves
+     * them to the wrapper; others keep drawing them, as before.
+     */
+    private function ownBoxProperties(): array
+    {
+        $properties = $this->properties ?? [];
+        if (! $this->isNested || $this->unwrapped || (empty($properties['boxOnce']) && ! $this->boxOnWrapper)) {
+            return $properties;
+        }
+
+        return array_filter($properties, fn ($key) => ! preg_match(self::BOX_PROPERTY, (string) $key), ARRAY_FILTER_USE_KEY);
+    }
+
     public function makeInlineStyles(): string
     {
-        $styleString = app(PageBuilderService::class)->getInlineStylesFromProperties($this->properties);
+        $styleString = app(PageBuilderService::class)->getInlineStylesFromProperties($this->ownBoxProperties());
 
         return $styleString;
     }
@@ -704,6 +745,11 @@ class RowBlock extends Block
             '10' => '10',
         ];
 
+        $columnOptions = array_combine(
+            array_map('strval', self::GRID_COLUMNS),
+            array_map('strval', self::GRID_COLUMNS),
+        );
+
         return [
             new SelectProperty(
                 name: 'flex',
@@ -715,6 +761,7 @@ class RowBlock extends Block
                     'row-reverse' => __('Row Reverse'),
                     'col' => __('Column'),
                     'col-reverse' => __('Column Reverse'),
+                    'grid' => __('Grid'),
                 ],
             ),
             new SelectProperty(
@@ -780,6 +827,7 @@ class RowBlock extends Block
                 ],
             ),
             new CheckboxProperty('fillHeight', __("Fill the cell's height (inside another row)"), defaultValue: $this->fillHeight),
+            new CheckboxProperty('scrollbarHidden', __('Hide the scrollbar'), defaultValue: $this->scrollbarHidden),
             new SelectProperty(
                 name: 'contentAlign',
                 label: __('Content Alignment'),
@@ -809,6 +857,25 @@ class RowBlock extends Block
                 defaultValue: $this->contentWidthDesktop,
                 options: $this->getPageBuilderWidthList(),
             ))->setGroup('contentWidth', __('Content Width'), 3, 'heroicon-o-rectangle-group'),
+
+            (new SelectProperty(
+                name: 'gridColumnsMobile',
+                label: __('Mobile'),
+                defaultValue: $this->gridColumnsMobile,
+                options: $columnOptions,
+            ))->setGroup('gridColumns', __('Grid columns'), 3, 'heroicon-o-squares-2x2'),
+            (new SelectProperty(
+                name: 'gridColumnsTablet',
+                label: __('Tablet'),
+                defaultValue: $this->gridColumnsTablet,
+                options: $columnOptions,
+            ))->setGroup('gridColumns', __('Grid columns'), 3, 'heroicon-o-squares-2x2'),
+            (new SelectProperty(
+                name: 'gridColumnsDesktop',
+                label: __('Desktop'),
+                defaultValue: $this->gridColumnsDesktop,
+                options: $columnOptions,
+            ))->setGroup('gridColumns', __('Grid columns'), 3, 'heroicon-o-squares-2x2'),
 
             (new SelectProperty(
                 name: 'mobileGap',

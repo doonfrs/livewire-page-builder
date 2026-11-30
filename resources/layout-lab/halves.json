@@ -1,0 +1,32 @@
+{
+  "about": "Two blocks side by side on tablets and computers, stacked on phones.",
+  "rows": {
+    "r1": {
+      "properties": {
+        "flexWrap": "wrap"
+      },
+      "blocks": {
+        "a": {
+          "alias": "lab-box",
+          "properties": {
+            "label": "a",
+            "boxHeight": "40",
+            "mobileWidth": "w-full",
+            "tabletWidth": "w-1/2",
+            "desktopWidth": "w-1/2"
+          }
+        },
+        "b": {
+          "alias": "lab-box",
+          "properties": {
+            "label": "b",
+            "boxHeight": "60",
+            "mobileWidth": "w-full",
+            "tabletWidth": "w-1/2",
+            "desktopWidth": "w-1/2"
+          }
+        }
+      }
+    }
+  }
+}

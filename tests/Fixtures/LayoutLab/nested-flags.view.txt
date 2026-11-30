@@ -1,0 +1,24 @@
+main .mx-auto .@container {font-size:0}
+  div .inline-block .content-center .w-full
+    div .flex .flex-row .justify-center .items-stretch .w-full .h-full
+      div .inline-block .content-center .w-1/4
+        div .h-full .w-full .content-center {font-size:initial}
+          [tall]
+      div .inline-block .content-center .w-1/4
+        div .h-full .w-full {font-size:initial}
+          div .block .mx-auto .content-center .w-full {font-size:initial}
+            div .row-blocks .flex .flex-row .justify-center .w-full .h-full
+              div .inline-block .content-center .w-full
+                [a]
+      div .block .mx-auto .content-center .w-1/4
+        div .h-full .w-full {font-size:initial}
+          div .block .mx-auto .content-center .w-full {font-size:initial}
+            div .row-blocks .flex .flex-row .justify-center .w-full .h-full
+              div .inline-block .content-center .w-full
+                [b]
+      div .inline-block .content-center .w-1/4
+        div .h-full .w-full {font-size:initial}
+          div .block .mx-auto .content-center .w-full .h-full {font-size:initial}
+            div .row-blocks .flex .flex-col .justify-end .w-full .h-full
+              div .inline-block .content-center .w-full
+                [c]

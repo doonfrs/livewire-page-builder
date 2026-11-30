@@ -1,0 +1,74 @@
+<?php
+
+namespace Trinavo\LivewirePageBuilder\Tests\Feature;
+
+use PHPUnit\Framework\Attributes\Test;
+use Trinavo\LivewirePageBuilder\Http\Livewire\RowBlock;
+use Trinavo\LivewirePageBuilder\Services\PageBuilderService;
+use Trinavo\LivewirePageBuilder\Tests\TestCase;
+
+/**
+ * A grid row lays its blocks in equal columns per screen; a nested row that asks
+ * (`boxOnce`) leaves its padding, margins, border and shadow to its wrapper.
+ */
+class GridRowAndBoxOnceTest extends TestCase
+{
+    private function rowClasses(array $properties): string
+    {
+        return app(PageBuilderService::class)->getRowCssClassesFromProperties($properties);
+    }
+
+    #[Test]
+    public function a_grid_row_has_columns_per_screen_and_no_flex(): void
+    {
+        $classes = $this->rowClasses(['flex' => 'grid', 'gridColumnsMobile' => '2', 'gridColumnsTablet' => '3', 'gridColumnsDesktop' => '3', 'flexWrap' => 'wrap', 'justifyContent' => 'justify-between', 'alignItems' => 'items-center', 'mobileGap' => '4']);
+
+        $this->assertMatchesRegularExpression('/(^|\s)grid grid-cols-2 @3xl:grid-cols-3(\s|$)/', $classes);
+        $this->assertStringNotContainsString('@7xl:grid-cols', $classes, 'the same count as the tablet is not repeated');
+        $this->assertStringContainsString('items-center', $classes);
+        $this->assertStringContainsString('gap-4', $classes);
+        $this->assertDoesNotMatchRegularExpression('/(^|\s)(flex|flex-wrap|justify-between|justify-center)(\s|$)/', $classes);
+    }
+
+    #[Test]
+    public function a_column_count_it_does_not_offer_is_one_column(): void
+    {
+        $this->assertMatchesRegularExpression('/(^|\s)grid-cols-1(\s|$)/', $this->rowClasses(['flex' => 'grid', 'gridColumnsMobile' => '7', 'gridColumnsTablet' => '7', 'gridColumnsDesktop' => '7']));
+    }
+
+    #[Test]
+    public function flex_rows_are_drawn_as_before(): void
+    {
+        $this->assertSame('flex flex-row justify-center w-full h-full', $this->rowClasses([]));
+        $this->assertSame('flex flex-col flex-wrap justify-start items-center w-full gap-2 h-full', $this->rowClasses(['flex' => 'col', 'flexWrap' => 'wrap', 'justifyContent' => 'justify-start', 'alignItems' => 'items-center', 'mobileGap' => '2']));
+    }
+
+    private function nestedRow(array $properties, bool $unwrapped = false): RowBlock
+    {
+        $row = new RowBlock;
+        $row->isNested = true;
+        $row->unwrapped = $unwrapped;
+        $row->properties = $properties + ['mobilePaddingTop' => 4, 'tabletPaddingTop' => 4, 'desktopPaddingTop' => 4, 'mobileMarginBottom' => 2, 'tabletMarginBottom' => 2, 'desktopMarginBottom' => 2, 'borderWidth' => 'border-2', 'boxShadow' => 'shadow-lg', 'borderRadius' => 'rounded-2xl', 'backgroundColor' => '#fde68a'];
+
+        return $row;
+    }
+
+    #[Test]
+    public function a_nested_row_that_asks_leaves_its_box_to_the_wrapper(): void
+    {
+        $row = $this->nestedRow(['boxOnce' => true]);
+
+        $this->assertDoesNotMatchRegularExpression('/(^|\s)(pt-4|mb-2|border-2|shadow-lg)(\s|$)/', $row->makeClasses());
+        $this->assertStringContainsString('#fde68a', $row->makeInlineStyles(), 'the background stays: drawn twice it looks the same');
+        $this->assertStringContainsString('rounded-2xl', $row->makeClasses(), 'so do its corners, or its background would show square ones');
+    }
+
+    #[Test]
+    public function other_nested_rows_and_rows_without_a_wrapper_keep_their_box(): void
+    {
+        foreach ([$this->nestedRow([]), $this->nestedRow(['boxOnce' => true], unwrapped: true)] as $row) {
+            $this->assertMatchesRegularExpression('/(^|\s)pt-4(\s|$)/', $row->makeClasses());
+            $this->assertMatchesRegularExpression('/(^|\s)mb-2(\s|$)/', $row->makeClasses());
+        }
+    }
+}

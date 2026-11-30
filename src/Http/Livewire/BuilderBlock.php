@@ -26,6 +26,13 @@ class BuilderBlock extends Component
 
     public ?bool $editMode = false;
 
+    /**
+     * This block sits in a nested row. A row there is drawn on the storefront as one
+     * element with no wrapper (RowBlock::$unwrapped), so here the wrapper takes exactly
+     * that element's classes and the row inside it draws no box of its own.
+     */
+    public bool $inNestedRow = false;
+
     public function mount()
     {
         $blockClass = $this->getBlockClass();
@@ -55,6 +62,7 @@ class BuilderBlock extends Component
                 'blocks' => $this->blocks ?? [],
                 'rowId' => $this->blockId, // Use block ID as row ID for nested rows
                 'isNested' => true, // Flag to indicate this is a nested row
+                'boxOnWrapper' => $this->isRowInNestedRow(),
                 'editMode' => $this->editMode,
                 'blockAlias' => $this->blockAlias, // Pass the alias so RowBlock can include it when copying
             ];
@@ -133,11 +141,25 @@ class BuilderBlock extends Component
 
     public function makeClasses(): string
     {
+        if ($this->isRowInNestedRow()) {
+            $row = new RowBlock;
+            $row->isNested = true;
+            $row->unwrapped = true;
+            $row->properties = $this->properties;
+
+            return $row->makeClasses();
+        }
+
         // For RowBlocks, apply the sizing properties to the wrapper (this BuilderBlock)
         // since it's the actual flex item in the parent container
         $classString = app(PageBuilderService::class)->getCssClassesFromProperties($this->properties);
 
         return $classString;
+    }
+
+    private function isRowInNestedRow(): bool
+    {
+        return $this->inNestedRow && $this->getBlockClass() === RowBlock::class;
     }
 
     public function makeInlineStyles(): string

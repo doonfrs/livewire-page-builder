@@ -1,0 +1,77 @@
+{
+  "about": "A grid row: 2 columns on phones, 3 on tablets, 4 on computers, a 16px gap that never pushes a tile to the next line. A hidden tile takes no cell.",
+  "rows": {
+    "r1": {
+      "properties": {
+        "flex": "grid",
+        "gridColumnsMobile": "2",
+        "gridColumnsTablet": "3",
+        "gridColumnsDesktop": "4",
+        "mobileGap": "4",
+        "tabletGap": "4",
+        "desktopGap": "4"
+      },
+      "blocks": {
+        "g1": {
+          "alias": "lab-box",
+          "properties": {
+            "label": "g1",
+            "boxHeight": "50"
+          }
+        },
+        "g2": {
+          "alias": "lab-box",
+          "properties": {
+            "label": "g2",
+            "boxHeight": "60"
+          }
+        },
+        "g3": {
+          "alias": "lab-box",
+          "properties": {
+            "label": "g3",
+            "boxHeight": "40"
+          }
+        },
+        "g4": {
+          "alias": "lab-box",
+          "properties": {
+            "label": "g4",
+            "boxHeight": "50"
+          }
+        },
+        "g5": {
+          "alias": "lab-box",
+          "properties": {
+            "label": "g5",
+            "boxHeight": "60"
+          }
+        },
+        "g6": {
+          "alias": "lab-box",
+          "properties": {
+            "label": "g6",
+            "boxHeight": "40"
+          }
+        },
+        "g7": {
+          "alias": "lab-box",
+          "properties": {
+            "label": "g7",
+            "boxHeight": "50"
+          }
+        },
+        "gone": {
+          "alias": "lab-box",
+          "properties": {
+            "label": "gone",
+            "boxHeight": "40",
+            "hiddenMobile": true,
+            "hiddenTablet": true,
+            "hiddenDesktop": true
+          }
+        }
+      }
+    }
+  }
+}

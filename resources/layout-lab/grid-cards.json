@@ -1,0 +1,127 @@
+{
+  "about": "Tiles as rows inside a grid row (a card each: padding, background, a box inside), drawn once (boxOnce), stretched to the tallest tile in their line.",
+  "rows": {
+    "r1": {
+      "properties": {
+        "flex": "grid",
+        "gridColumnsMobile": "1",
+        "gridColumnsTablet": "2",
+        "gridColumnsDesktop": "3",
+        "mobileGap": "4",
+        "tabletGap": "4",
+        "desktopGap": "4",
+        "alignItems": "items-stretch"
+      },
+      "blocks": {
+        "card1": {
+          "alias": "row",
+          "properties": {
+            "mobileWidth": "w-full",
+            "tabletWidth": "w-full",
+            "desktopWidth": "w-full",
+            "mobilePaddingTop": 4,
+            "mobilePaddingRight": 4,
+            "mobilePaddingBottom": 4,
+            "mobilePaddingLeft": 4,
+            "tabletPaddingTop": 4,
+            "tabletPaddingRight": 4,
+            "tabletPaddingBottom": 4,
+            "tabletPaddingLeft": 4,
+            "desktopPaddingTop": 4,
+            "desktopPaddingRight": 4,
+            "desktopPaddingBottom": 4,
+            "desktopPaddingLeft": 4,
+            "backgroundColor": "#fde68a",
+            "boxOnce": true,
+            "fillHeight": true,
+            "flex": "col"
+          },
+          "blocks": {
+            "c1": {
+              "alias": "lab-box",
+              "properties": {
+                "label": "c1",
+                "boxHeight": "60",
+                "mobileWidth": "w-full",
+                "tabletWidth": "w-full",
+                "desktopWidth": "w-full"
+              }
+            }
+          }
+        },
+        "card2": {
+          "alias": "row",
+          "properties": {
+            "mobileWidth": "w-full",
+            "tabletWidth": "w-full",
+            "desktopWidth": "w-full",
+            "mobilePaddingTop": 4,
+            "mobilePaddingRight": 4,
+            "mobilePaddingBottom": 4,
+            "mobilePaddingLeft": 4,
+            "tabletPaddingTop": 4,
+            "tabletPaddingRight": 4,
+            "tabletPaddingBottom": 4,
+            "tabletPaddingLeft": 4,
+            "desktopPaddingTop": 4,
+            "desktopPaddingRight": 4,
+            "desktopPaddingBottom": 4,
+            "desktopPaddingLeft": 4,
+            "backgroundColor": "#fde68a",
+            "boxOnce": true,
+            "fillHeight": true,
+            "flex": "col"
+          },
+          "blocks": {
+            "c2": {
+              "alias": "lab-box",
+              "properties": {
+                "label": "c2",
+                "boxHeight": "80",
+                "mobileWidth": "w-full",
+                "tabletWidth": "w-full",
+                "desktopWidth": "w-full"
+              }
+            }
+          }
+        },
+        "card3": {
+          "alias": "row",
+          "properties": {
+            "mobileWidth": "w-full",
+            "tabletWidth": "w-full",
+            "desktopWidth": "w-full",
+            "mobilePaddingTop": 4,
+            "mobilePaddingRight": 4,
+            "mobilePaddingBottom": 4,
+            "mobilePaddingLeft": 4,
+            "tabletPaddingTop": 4,
+            "tabletPaddingRight": 4,
+            "tabletPaddingBottom": 4,
+            "tabletPaddingLeft": 4,
+            "desktopPaddingTop": 4,
+            "desktopPaddingRight": 4,
+            "desktopPaddingBottom": 4,
+            "desktopPaddingLeft": 4,
+            "backgroundColor": "#fde68a",
+            "boxOnce": true,
+            "fillHeight": true,
+            "flex": "col"
+          },
+          "blocks": {
+            "c3": {
+              "alias": "lab-box",
+              "properties": {
+                "label": "c3",
+                "boxHeight": "100",
+                "mobileWidth": "w-full",
+                "tabletWidth": "w-full",
+                "desktopWidth": "w-full"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

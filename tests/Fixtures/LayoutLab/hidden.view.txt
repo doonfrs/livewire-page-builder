@@ -1,0 +1,12 @@
+main .mx-auto .@container {font-size:0}
+  div .inline-block .content-center .w-full
+    div .flex .flex-row .justify-center .w-full .h-full
+      div .hidden .@3xl:block .content-center .w-1/3
+        div .h-full .w-full .content-center {font-size:initial}
+          [phone-hidden]
+      div .block .@3xl:hidden .@7xl:block .content-center .w-1/3
+        div .h-full .w-full .content-center {font-size:initial}
+          [tablet-hidden]
+      div .block .@7xl:hidden .content-center .w-1/3
+        div .h-full .w-full .content-center {font-size:initial}
+          [computer-hidden]

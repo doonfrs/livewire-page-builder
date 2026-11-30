@@ -1,0 +1,44 @@
+div .mx-auto .@container {font-size:0}
+  div .border .relative .block .mx-auto .content-center .w-full {font-size:initial}
+    div .h-full
+      div .row-blocks .pt-10 .pb-10 .flex .flex-row .flex-nowrap .justify-start .overflow-x-auto .w-full .gap-3 .@3xl:gap-3 .@7xl:gap-3 .h-full {font-size:0}
+        div .inline-block .content-center .w-auto .border {font-size:initial}
+          div .relative .h-full .content-center
+            div .h-full
+              div .relative .h-full .content-center
+                [t1]
+        div .inline-block .content-center .w-auto .border {font-size:initial}
+          div .relative .h-full .content-center
+            div .h-full
+              div .relative .h-full .content-center
+                [t2]
+        div .inline-block .content-center .w-auto .border {font-size:initial}
+          div .relative .h-full .content-center
+            div .h-full
+              div .relative .h-full .content-center
+                [t3]
+        div .inline-block .content-center .w-auto .border {font-size:initial}
+          div .relative .h-full .content-center
+            div .h-full
+              div .relative .h-full .content-center
+                [t4]
+        div .inline-block .content-center .w-auto .border {font-size:initial}
+          div .relative .h-full .content-center
+            div .h-full
+              div .relative .h-full .content-center
+                [t5]
+        div .inline-block .content-center .w-auto .border {font-size:initial}
+          div .relative .h-full .content-center
+            div .h-full
+              div .relative .h-full .content-center
+                [t6]
+        div .inline-block .content-center .w-auto .border {font-size:initial}
+          div .relative .h-full .content-center
+            div .h-full
+              div .relative .h-full .content-center
+                [t7]
+        div .inline-block .content-center .w-auto .border {font-size:initial}
+          div .relative .h-full .content-center
+            div .h-full
+              div .relative .h-full .content-center
+                [t8]

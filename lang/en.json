@@ -458,5 +458,12 @@
     "Default theme": "Default theme",
     "Theme card": "Theme card",
     "Preview image URL": "Preview image URL",
-    "This section has its own design, so it opens as code. Change only the words and links between the tags.": "This section has its own design, so it opens as code. Change only the words and links between the tags."
+    "This section has its own design, so it opens as code. Change only the words and links between the tags.": "This section has its own design, so it opens as code. Change only the words and links between the tags.",
+    "Grid": "Grid",
+    "Grid columns": "Grid columns",
+    "Grow to fill the line": "Grow to fill the line",
+    "Hide the scrollbar": "Hide the scrollbar",
+    "Size in a row": "Size in a row",
+    "Shrink when the line is short": "Shrink when the line is short",
+    "Keep its width": "Keep its width"
 }

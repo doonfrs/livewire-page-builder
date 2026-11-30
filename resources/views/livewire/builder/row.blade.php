@@ -529,6 +529,7 @@
                         'properties' => $block['properties'] ?? [],
                         'blocks' => $block['blocks'] ?? [], // Pass nested blocks for RowBlock
                         'editMode' => true,
+                        'inNestedRow' => (bool) $isNested,
                     ],
                     key($blockId)
                 )

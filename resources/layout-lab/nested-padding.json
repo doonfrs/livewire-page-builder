@@ -1,0 +1,53 @@
+{
+  "about": "A row inside a row with padding and a background. Today the padding is drawn by the wrapper and again by the row.",
+  "rows": {
+    "r1": {
+      "properties": {},
+      "blocks": {
+        "n": {
+          "alias": "row",
+          "properties": {
+            "mobileWidth": "w-full",
+            "tabletWidth": "w-full",
+            "desktopWidth": "w-full",
+            "mobilePaddingTop": 4,
+            "mobilePaddingRight": 4,
+            "mobilePaddingBottom": 4,
+            "mobilePaddingLeft": 4,
+            "tabletPaddingTop": 4,
+            "tabletPaddingRight": 4,
+            "tabletPaddingBottom": 4,
+            "tabletPaddingLeft": 4,
+            "desktopPaddingTop": 4,
+            "desktopPaddingRight": 4,
+            "desktopPaddingBottom": 4,
+            "desktopPaddingLeft": 4,
+            "backgroundColor": "#fde68a"
+          },
+          "blocks": {
+            "a": {
+              "alias": "lab-box",
+              "properties": {
+                "label": "a",
+                "boxHeight": "40",
+                "mobileWidth": "w-1/2",
+                "tabletWidth": "w-1/2",
+                "desktopWidth": "w-1/2"
+              }
+            },
+            "b": {
+              "alias": "lab-box",
+              "properties": {
+                "label": "b",
+                "boxHeight": "40",
+                "mobileWidth": "w-1/2",
+                "tabletWidth": "w-1/2",
+                "desktopWidth": "w-1/2"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

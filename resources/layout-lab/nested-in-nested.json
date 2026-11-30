@@ -1,0 +1,99 @@
+{
+  "about": "Rows two levels deep, drawn with no wrapper on the storefront: one keeps its own width (widthWhenNested), one is full width whatever its width says, one keeps its width and has padding and a background. The editor draws them the same.",
+  "rows": {
+    "r1": {
+      "properties": {},
+      "blocks": {
+        "outer": {
+          "alias": "row",
+          "properties": {
+            "mobileWidth": "w-full",
+            "tabletWidth": "w-full",
+            "desktopWidth": "w-full",
+            "flex": "col"
+          },
+          "blocks": {
+            "keeps": {
+              "alias": "row",
+              "properties": {
+                "mobileWidth": "w-1/2",
+                "tabletWidth": "w-1/2",
+                "desktopWidth": "w-1/2",
+                "widthWhenNested": true,
+                "selfCentered": true
+              },
+              "blocks": {
+                "a": {
+                  "alias": "lab-box",
+                  "properties": {
+                    "label": "a",
+                    "boxHeight": "40",
+                    "mobileWidth": "w-full",
+                    "tabletWidth": "w-full",
+                    "desktopWidth": "w-full"
+                  }
+                }
+              }
+            },
+            "full": {
+              "alias": "row",
+              "properties": {
+                "mobileWidth": "w-1/2",
+                "tabletWidth": "w-1/2",
+                "desktopWidth": "w-1/2",
+                "selfCentered": true
+              },
+              "blocks": {
+                "b": {
+                  "alias": "lab-box",
+                  "properties": {
+                    "label": "b",
+                    "boxHeight": "40",
+                    "mobileWidth": "w-full",
+                    "tabletWidth": "w-full",
+                    "desktopWidth": "w-full"
+                  }
+                }
+              }
+            },
+            "padded": {
+              "alias": "row",
+              "properties": {
+                "mobileWidth": "w-1/2",
+                "tabletWidth": "w-1/2",
+                "desktopWidth": "w-1/2",
+                "widthWhenNested": true,
+                "selfCentered": true,
+                "mobilePaddingTop": 4,
+                "mobilePaddingRight": 4,
+                "mobilePaddingBottom": 4,
+                "mobilePaddingLeft": 4,
+                "tabletPaddingTop": 4,
+                "tabletPaddingRight": 4,
+                "tabletPaddingBottom": 4,
+                "tabletPaddingLeft": 4,
+                "desktopPaddingTop": 4,
+                "desktopPaddingRight": 4,
+                "desktopPaddingBottom": 4,
+                "desktopPaddingLeft": 4,
+                "backgroundColor": "#fde68a"
+              },
+              "blocks": {
+                "c": {
+                  "alias": "lab-box",
+                  "properties": {
+                    "label": "c",
+                    "boxHeight": "40",
+                    "mobileWidth": "w-full",
+                    "tabletWidth": "w-full",
+                    "desktopWidth": "w-full"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

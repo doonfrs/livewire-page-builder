@@ -1,0 +1,71 @@
+{
+  "about": "Tiles 260px wide that grow to share each line (CSS flex: 1 1 260px) with a 16px gap: one per line on phones, two on tablets, four on computers, a short last line stretched.",
+  "rows": {
+    "r1": {
+      "properties": {
+        "flexWrap": "wrap",
+        "justifyContent": "justify-start",
+        "mobileGap": "4",
+        "tabletGap": "4",
+        "desktopGap": "4"
+      },
+      "blocks": {
+        "w1": {
+          "alias": "lab-box",
+          "properties": {
+            "label": "w1",
+            "boxHeight": "40",
+            "mobileWidth": "w-[260px]",
+            "tabletWidth": "w-[260px]",
+            "desktopWidth": "w-[260px]",
+            "flexSize": "grow"
+          }
+        },
+        "w2": {
+          "alias": "lab-box",
+          "properties": {
+            "label": "w2",
+            "boxHeight": "40",
+            "mobileWidth": "w-[260px]",
+            "tabletWidth": "w-[260px]",
+            "desktopWidth": "w-[260px]",
+            "flexSize": "grow"
+          }
+        },
+        "w3": {
+          "alias": "lab-box",
+          "properties": {
+            "label": "w3",
+            "boxHeight": "40",
+            "mobileWidth": "w-[260px]",
+            "tabletWidth": "w-[260px]",
+            "desktopWidth": "w-[260px]",
+            "flexSize": "grow"
+          }
+        },
+        "w4": {
+          "alias": "lab-box",
+          "properties": {
+            "label": "w4",
+            "boxHeight": "40",
+            "mobileWidth": "w-[260px]",
+            "tabletWidth": "w-[260px]",
+            "desktopWidth": "w-[260px]",
+            "flexSize": "grow"
+          }
+        },
+        "w5": {
+          "alias": "lab-box",
+          "properties": {
+            "label": "w5",
+            "boxHeight": "40",
+            "mobileWidth": "w-[260px]",
+            "tabletWidth": "w-[260px]",
+            "desktopWidth": "w-[260px]",
+            "flexSize": "grow"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,27 @@
+main .mx-auto .@container {font-size:0}
+  div .inline-block .content-center .w-full
+    div .flex .flex-row .flex-nowrap .justify-between .overflow-x-auto .w-full .gap-3 .@3xl:gap-3 .@7xl:gap-3 .h-full
+      div .inline-block .shrink-0 .content-center .w-[84px] .@7xl:w-[112px]
+        div .h-full .w-full .content-center {font-size:initial}
+          [s1]
+      div .inline-block .shrink-0 .content-center .w-[84px] .@7xl:w-[112px]
+        div .h-full .w-full .content-center {font-size:initial}
+          [s2]
+      div .inline-block .shrink-0 .content-center .w-[84px] .@7xl:w-[112px]
+        div .h-full .w-full .content-center {font-size:initial}
+          [s3]
+      div .inline-block .shrink-0 .content-center .w-[84px] .@7xl:w-[112px]
+        div .h-full .w-full .content-center {font-size:initial}
+          [s4]
+      div .inline-block .shrink-0 .content-center .w-[84px] .@7xl:w-[112px]
+        div .h-full .w-full .content-center {font-size:initial}
+          [s5]
+      div .inline-block .shrink-0 .content-center .w-[84px] .@7xl:w-[112px]
+        div .h-full .w-full .content-center {font-size:initial}
+          [s6]
+      div .inline-block .shrink-0 .content-center .w-[84px] .@7xl:w-[112px]
+        div .h-full .w-full .content-center {font-size:initial}
+          [s7]
+      div .inline-block .shrink-0 .content-center .w-[84px] .@7xl:w-[112px]
+        div .h-full .w-full .content-center {font-size:initial}
+          [s8]

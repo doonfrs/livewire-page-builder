@@ -1,0 +1,44 @@
+div .mx-auto .@container {font-size:0}
+  div .border .relative .block .mx-auto .content-center .w-full {font-size:initial}
+    div .h-full
+      div .row-blocks .pt-10 .pb-10 .flex .flex-row .flex-nowrap .justify-between .overflow-x-auto .w-full .gap-3 .@3xl:gap-3 .@7xl:gap-3 .h-full {font-size:0}
+        div .inline-block .shrink-0 .content-center .w-[84px] .@7xl:w-[112px] .border {font-size:initial}
+          div .relative .h-full .content-center
+            div .h-full
+              div .relative .h-full .content-center
+                [s1]
+        div .inline-block .shrink-0 .content-center .w-[84px] .@7xl:w-[112px] .border {font-size:initial}
+          div .relative .h-full .content-center
+            div .h-full
+              div .relative .h-full .content-center
+                [s2]
+        div .inline-block .shrink-0 .content-center .w-[84px] .@7xl:w-[112px] .border {font-size:initial}
+          div .relative .h-full .content-center
+            div .h-full
+              div .relative .h-full .content-center
+                [s3]
+        div .inline-block .shrink-0 .content-center .w-[84px] .@7xl:w-[112px] .border {font-size:initial}
+          div .relative .h-full .content-center
+            div .h-full
+              div .relative .h-full .content-center
+                [s4]
+        div .inline-block .shrink-0 .content-center .w-[84px] .@7xl:w-[112px] .border {font-size:initial}
+          div .relative .h-full .content-center
+            div .h-full
+              div .relative .h-full .content-center
+                [s5]
+        div .inline-block .shrink-0 .content-center .w-[84px] .@7xl:w-[112px] .border {font-size:initial}
+          div .relative .h-full .content-center
+            div .h-full
+              div .relative .h-full .content-center
+                [s6]
+        div .inline-block .shrink-0 .content-center .w-[84px] .@7xl:w-[112px] .border {font-size:initial}
+          div .relative .h-full .content-center
+            div .h-full
+              div .relative .h-full .content-center
+                [s7]
+        div .inline-block .shrink-0 .content-center .w-[84px] .@7xl:w-[112px] .border {font-size:initial}
+          div .relative .h-full .content-center
+            div .h-full
+              div .relative .h-full .content-center
+                [s8]

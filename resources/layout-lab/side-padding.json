@@ -1,0 +1,27 @@
+{
+  "about": "Padding on one side only. Padding is left/right, not start/end, so it does not flip in Arabic (known).",
+  "known": [
+    "mirror"
+  ],
+  "rows": {
+    "r1": {
+      "properties": {
+        "mobilePaddingLeft": 8,
+        "tabletPaddingLeft": 8,
+        "desktopPaddingLeft": 8
+      },
+      "blocks": {
+        "a": {
+          "alias": "lab-box",
+          "properties": {
+            "label": "a",
+            "boxHeight": "40",
+            "mobileWidth": "w-full",
+            "tabletWidth": "w-full",
+            "desktopWidth": "w-full"
+          }
+        }
+      }
+    }
+  }
+}

@@ -126,6 +126,14 @@ abstract class Block extends Component
 
     public $selfCentered = false;
 
+    /**
+     * How the block sizes in a flex row: '' shrinks when the line is short (as always),
+     * 'grow' also grows from its width to fill what is left of the line (tiles that share
+     * each line, CSS `flex: 1 1 <width>`), 'fixed' keeps its width (tiles of a strip that
+     * scrolls sideways, CSS `flex: 0 0 auto`).
+     */
+    public $flexSize = '';
+
     public $textAlign = null;
 
     // Font size properties
@@ -635,6 +643,12 @@ abstract class Block extends Component
     {
         return [
             (new CheckboxProperty('selfCentered', __('Self Centered'), defaultValue: $this->selfCentered))
+                ->setGroup('layout', __('Layout'), 3, 'heroicon-o-rectangle-group'),
+            (new SelectProperty('flexSize', __('Size in a row'), [
+                '' => __('Shrink when the line is short'),
+                'grow' => __('Grow to fill the line'),
+                'fixed' => __('Keep its width'),
+            ], defaultValue: $this->flexSize))
                 ->setGroup('layout', __('Layout'), 3, 'heroicon-o-rectangle-group'),
             (new SelectProperty('position', __('Position'), [
                 '' => __('Static (Default)'),

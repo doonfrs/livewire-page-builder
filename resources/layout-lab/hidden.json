@@ -1,0 +1,43 @@
+{
+  "about": "Blocks hidden on phones, on tablets and on computers.",
+  "rows": {
+    "r1": {
+      "properties": {},
+      "blocks": {
+        "phone-hidden": {
+          "alias": "lab-box",
+          "properties": {
+            "label": "phone-hidden",
+            "boxHeight": "40",
+            "hiddenMobile": true,
+            "mobileWidth": "w-1/3",
+            "tabletWidth": "w-1/3",
+            "desktopWidth": "w-1/3"
+          }
+        },
+        "tablet-hidden": {
+          "alias": "lab-box",
+          "properties": {
+            "label": "tablet-hidden",
+            "boxHeight": "40",
+            "hiddenTablet": true,
+            "mobileWidth": "w-1/3",
+            "tabletWidth": "w-1/3",
+            "desktopWidth": "w-1/3"
+          }
+        },
+        "computer-hidden": {
+          "alias": "lab-box",
+          "properties": {
+            "label": "computer-hidden",
+            "boxHeight": "40",
+            "hiddenDesktop": true,
+            "mobileWidth": "w-1/3",
+            "tabletWidth": "w-1/3",
+            "desktopWidth": "w-1/3"
+          }
+        }
+      }
+    }
+  }
+}

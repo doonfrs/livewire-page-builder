@@ -9,6 +9,7 @@ use Livewire\Livewire;
 use Trinavo\LivewirePageBuilder\Config\Variables;
 use Trinavo\LivewirePageBuilder\Contracts\StoresUploadedImages;
 use Trinavo\LivewirePageBuilder\Console\InstallPageBuilderCommand;
+use Trinavo\LivewirePageBuilder\Console\LayoutLabCommand;
 use Trinavo\LivewirePageBuilder\Http\Livewire\BlockProperties;
 use Trinavo\LivewirePageBuilder\Http\Livewire\BlockProperties\ColorPicker;
 use Trinavo\LivewirePageBuilder\Http\Livewire\BlockProperties\FlexibleSizeProperty;
@@ -169,6 +170,7 @@ class PageBuilderServiceProvider extends ServiceProvider
         // Register commands
         $this->commands([
             InstallPageBuilderCommand::class,
+            LayoutLabCommand::class,
         ]);
     }
 
