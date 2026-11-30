@@ -38,6 +38,7 @@
                         'rowId' => $blockId,
                         'properties' => $block['properties'],
                         'isNested' => true,
+                        'unwrapped' => true,
                         'editMode' => false,
                         'liveEditContext' => $liveEditContexts[$blockId] ?? null,
                     ],

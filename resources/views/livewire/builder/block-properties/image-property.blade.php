@@ -4,9 +4,9 @@
     </label>
     <div class="mt-1">
         <!-- Image preview -->
-        <div class="border border-gray-300 rounded bg-gray-100 h-24 flex items-center justify-center dark:bg-gray-800 dark:border-gray-700 relative group overflow-hidden">
+        <div class="border border-gray-300 rounded bg-gray-100 h-40 flex items-center justify-center dark:bg-gray-800 dark:border-gray-700 relative group overflow-hidden">
             @if(!empty($currentValue))
-                <img src="{{ $currentValue }}" class="h-full w-full object-cover" />
+                <img src="{{ $currentValue }}" class="h-full w-full object-contain" />
                 <button
                     class="absolute top-1 right-1 hidden group-hover:flex p-1 bg-red-500 text-white rounded-full hover:bg-red-600 focus:outline-none"
                     title="{{ __('Remove image') }}"

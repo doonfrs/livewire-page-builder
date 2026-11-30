@@ -57,6 +57,13 @@ class RowBlock extends Block
 
     public $isNested = false;
 
+    /**
+     * Rendered by a nested row's own view, which draws no wrapper around it: a row that
+     * asks for it (`widthWhenNested` in its properties) then keeps its own width, as a
+     * row inside a page row does through its wrapper. Others stay full width, as before.
+     */
+    public $unwrapped = false;
+
     public function getPageBuilderCategory(): string
     {
         return __('Layout');
@@ -556,12 +563,21 @@ class RowBlock extends Block
             // But ensure the nested row takes full width for proper control centering
             $propertiesWithoutSizing = $this->properties;
 
-            // Force full width for nested rows to ensure controls are centered properly
-            $propertiesWithoutSizing['mobileWidth'] = 'w-full';
-            $propertiesWithoutSizing['tabletWidth'] = 'w-full';
-            $propertiesWithoutSizing['desktopWidth'] = 'w-full';
+            // Force full width for nested rows to ensure controls are centered properly,
+            // unless nothing around this row would draw the width it asks to keep.
+            if (! ($this->unwrapped && ! empty($this->properties['widthWhenNested']))) {
+                $propertiesWithoutSizing['mobileWidth'] = 'w-full';
+                $propertiesWithoutSizing['tabletWidth'] = 'w-full';
+                $propertiesWithoutSizing['desktopWidth'] = 'w-full';
+            }
 
             $classString = app(PageBuilderService::class)->getCssClassesFromProperties($propertiesWithoutSizing);
+            // An inline-block sits on a line of text and gains the space under it. A row
+            // that asks (`blockWhenNested`) is a block instead, without selfCentered's
+            // auto margins, which would centre it in a flex row that has room to spare.
+            if (! empty($this->properties['blockWhenNested'])) {
+                $classString = preg_replace('/(^|\s)inline-block(?=\s|$)/', '$1block', $classString, 1);
+            }
             if (! empty($this->properties['fillHeight'])) {
                 $classString .= ' h-full';
             }
