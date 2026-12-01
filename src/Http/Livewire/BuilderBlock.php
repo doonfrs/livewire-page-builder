@@ -55,7 +55,7 @@ class BuilderBlock extends Component
         $componentProperties = $this->properties;
 
         // For RowBlock, add the nested blocks and mark as nested
-        if ($blockClass === \Trinavo\LivewirePageBuilder\Http\Livewire\RowBlock::class) {
+        if ($blockClass === RowBlock::class) {
             // Pass properties as a nested array for RowBlock
             $componentProperties = [
                 'properties' => $this->properties,
@@ -74,7 +74,7 @@ class BuilderBlock extends Component
             'editMode' => $this->editMode,
             'classExists' => is_string($blockClass) && class_exists($blockClass),
             'componentProperties' => $componentProperties,
-            'isRowBlock' => $blockClass === \Trinavo\LivewirePageBuilder\Http\Livewire\RowBlock::class,
+            'isRowBlock' => $blockClass === RowBlock::class,
         ]);
     }
 

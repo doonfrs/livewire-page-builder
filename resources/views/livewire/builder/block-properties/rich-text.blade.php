@@ -285,9 +285,12 @@
 
         initEditor() {
             // Initialize Quill with appropriate modules
-            @if ($wordsOnly)
-            {{-- Words only: anything outside these formats is dropped as the editor loads or pastes. --}}
-            this.quill = new Quill('#rich-text-editor-{{ $propertyName }}', {
+            // No Blade conditional in here: Livewire marks it with an HTML comment opener,
+            // which in a script comments out the rest of its line and breaks the whole
+            // editor. Branch in JS instead.
+            // Words only: anything outside these formats is dropped as the editor loads or pastes.
+            const wordsOnly = @js((bool) $wordsOnly);
+            this.quill = new Quill('#rich-text-editor-{{ $propertyName }}', wordsOnly ? {
                 theme: 'snow',
                 formats: ['bold', 'italic', 'underline', 'strike', 'color', 'link'],
                 modules: {
@@ -298,9 +301,7 @@
                         ['clean']
                     ]
                 }
-            });
-            @else
-            this.quill = new Quill('#rich-text-editor-{{ $propertyName }}', {
+            } : {
                 theme: 'snow',
                 modules: {
                     resize: {
@@ -336,7 +337,6 @@
                     ]
                 }
             });
-            @endif
     
             // Make quill instance globally available for the variables modal
             window.quillInstance = this.quill;
