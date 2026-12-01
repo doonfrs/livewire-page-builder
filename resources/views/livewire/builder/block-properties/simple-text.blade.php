@@ -1,42 +1,26 @@
 <div>
-    <!-- Language Tabs (if multilingual is enabled) -->
-    @if ($multilingual && count($contentLocales) > 1)
-        <div class="mb-2 border-b border-gray-200 dark:border-gray-700">
-            <ul class="flex flex-wrap -mb-px text-sm font-medium">
-                @foreach ($contentLocales as $code => $name)
-                    <li wire:key="locale-tab-{{ $code }}">
-                        <button type="button"
-                            class="inline-block p-2 {{ $currentLocale === $code ? 'border-b-2 border-blue-500 text-blue-600 dark:text-blue-400 dark:border-blue-400' : 'text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300' }}"
-                            wire:click="switchLocale('{{ $code }}')">
-                            {{ $name }}
-                        </button>
-                    </li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
-
     <div class="flex justify-between items-center mb-1">
         <label class="block text-sm font-medium text-gray-700 dark:text-gray-200">
             @if (isset($propertyLabel))
-                <x-heroicon-o-bars-3-bottom-left class="inline w-4 h-4 mr-1 align-text-bottom text-gray-400 dark:text-gray-500" />
+                <x-heroicon-o-bars-3-bottom-left class="inline w-4 h-4 me-1 align-text-bottom text-gray-400 dark:text-gray-500" />
                 {{ $propertyLabel }}
-                @if ($multilingual && count($contentLocales) > 1)
-                    <span
-                        class="ml-1 text-xs text-gray-500 dark:text-gray-400">({{ $contentLocales[$currentLocale] ?? $currentLocale }})</span>
-                @endif
             @endif
         </label>
 
-        <!-- Variables Button -->
-        <button
-            type="button"
-            x-data="{}"
-            @click="$dispatch('open-simple-text-variables-modal-{{ $propertyName }}')"
-            class="inline-flex items-center text-xs px-2 py-1 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-600 dark:text-gray-300 rounded-md transition-colors duration-200">
-            <x-heroicon-o-variable class="w-4 h-4 mr-1" />
-            {{ __('Variables') }}
-        </button>
+        <div class="flex items-center gap-1">
+            <!-- Variables Button -->
+            <button
+                type="button"
+                x-data="{}"
+                @click="$dispatch('open-simple-text-variables-modal-{{ $propertyName }}')"
+                class="inline-flex items-center text-xs px-2 py-1 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-600 dark:text-gray-300 rounded-md transition-colors duration-200">
+                <x-heroicon-o-variable class="w-4 h-4 me-1" />
+                {{ __('Variables') }}
+            </button>
+            @if ($multilingual && count($contentLocales) > 1)
+                @include('page-builder::livewire.builder.partials.locale-menu')
+            @endif
+        </div>
     </div>
 
     <!-- Variables Modal -->

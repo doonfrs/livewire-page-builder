@@ -488,5 +488,6 @@
     "Offset from the end side (px)": "البعد عن جهة النهاية (px)",
     "Hide what spills out": "إخفاء ما يخرج عن الحدود",
     "Space between lines": "المسافة بين الأسطر",
-    "Same as the gap": "مثل المسافة بين العناصر"
+    "Same as the gap": "مثل المسافة بين العناصر",
+    "Language": "اللغة"
 }
