@@ -452,6 +452,9 @@ class PageBuilderService
             $classes[] = 'min-w-0';
         } elseif ($flexSize === 'fixed') {
             $classes[] = 'shrink-0';
+        } elseif ($flexSize === 'grow-keep') {
+            $classes[] = 'grow';
+            $classes[] = 'shrink-0';
         }
 
         // Add responsive padding classes

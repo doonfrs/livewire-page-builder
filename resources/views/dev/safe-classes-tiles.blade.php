@@ -12,3 +12,10 @@
 <div class="@7xl:gap-0.5 @7xl:gap-1.5 @7xl:gap-2.5 @7xl:gap-3.5 @7xl:gap-4.5 @7xl:gap-5.5 @7xl:gap-6.5 @7xl:gap-7.5 @7xl:gap-8.5 @7xl:gap-9.5"></div>
 <div class="@7xl:gap-y-0 @7xl:gap-y-0.5 @7xl:gap-y-1 @7xl:gap-y-1.5 @7xl:gap-y-2 @7xl:gap-y-2.5 @7xl:gap-y-3 @7xl:gap-y-3.5 @7xl:gap-y-4 @7xl:gap-y-4.5 @7xl:gap-y-5 @7xl:gap-y-5.5 @7xl:gap-y-6 @7xl:gap-y-6.5 @7xl:gap-y-7 @7xl:gap-y-7.5 @7xl:gap-y-8 @7xl:gap-y-8.5 @7xl:gap-y-9 @7xl:gap-y-9.5 @7xl:gap-y-10"></div>
 <div class="rounded-[10px] rounded-[14px] rounded-[18px] rounded-[20px] rounded-[22px] rounded-[26px] rounded-[28px] rounded-[30px] rounded-[32px] rounded-[36px] rounded-[40px] rounded-[48px] overflow-hidden"></div>
+{{-- Corner by corner (an arch: round top corners, the bottom ones at a size). --}}
+<div class="rounded-tl-[10px] rounded-tl-[14px] rounded-tl-[18px] rounded-tl-[20px] rounded-tl-[22px] rounded-tl-[26px] rounded-tl-[28px] rounded-tl-[30px] rounded-tl-[32px] rounded-tl-[36px] rounded-tl-[40px] rounded-tl-[48px] rounded-tl-full"></div>
+<div class="rounded-tr-[10px] rounded-tr-[14px] rounded-tr-[18px] rounded-tr-[20px] rounded-tr-[22px] rounded-tr-[26px] rounded-tr-[28px] rounded-tr-[30px] rounded-tr-[32px] rounded-tr-[36px] rounded-tr-[40px] rounded-tr-[48px] rounded-tr-full"></div>
+<div class="rounded-bl-[10px] rounded-bl-[14px] rounded-bl-[18px] rounded-bl-[20px] rounded-bl-[22px] rounded-bl-[26px] rounded-bl-[28px] rounded-bl-[30px] rounded-bl-[32px] rounded-bl-[36px] rounded-bl-[40px] rounded-bl-[48px] rounded-bl-full"></div>
+<div class="rounded-br-[10px] rounded-br-[14px] rounded-br-[18px] rounded-br-[20px] rounded-br-[22px] rounded-br-[26px] rounded-br-[28px] rounded-br-[30px] rounded-br-[32px] rounded-br-[36px] rounded-br-[40px] rounded-br-[48px] rounded-br-full"></div>
+{{-- Share widths themes use beside the fractions. --}}
+<div class="w-[26%] @3xl:w-[26%] @7xl:w-[26%] w-[74%] @3xl:w-[74%] @7xl:w-[74%]"></div>

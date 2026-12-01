@@ -1,0 +1,50 @@
+{
+  "about": "Three cards that grow to share a wide screen but never shrink (CSS flex: 1 0 300px; 74% on phones): they fill the line on computers and scroll sideways on phones and tablets.",
+  "rows": {
+    "r1": {
+      "properties": {
+        "flexWrap": "nowrap",
+        "overflowX": "auto",
+        "justifyContent": "justify-start",
+        "mobileGap": "5",
+        "tabletGap": "6",
+        "desktopGap": "10"
+      },
+      "blocks": {
+        "c1": {
+          "alias": "lab-box",
+          "properties": {
+            "label": "c1",
+            "boxHeight": "40",
+            "mobileWidth": "w-[74%]",
+            "tabletWidth": "w-[300px]",
+            "desktopWidth": "w-[300px]",
+            "flexSize": "grow-keep"
+          }
+        },
+        "c2": {
+          "alias": "lab-box",
+          "properties": {
+            "label": "c2",
+            "boxHeight": "40",
+            "mobileWidth": "w-[74%]",
+            "tabletWidth": "w-[300px]",
+            "desktopWidth": "w-[300px]",
+            "flexSize": "grow-keep"
+          }
+        },
+        "c3": {
+          "alias": "lab-box",
+          "properties": {
+            "label": "c3",
+            "boxHeight": "40",
+            "mobileWidth": "w-[74%]",
+            "tabletWidth": "w-[300px]",
+            "desktopWidth": "w-[300px]",
+            "flexSize": "grow-keep"
+          }
+        }
+      }
+    }
+  }
+}

@@ -130,7 +130,8 @@ abstract class Block extends Component
      * How the block sizes in a flex row: '' shrinks when the line is short (as always),
      * 'grow' also grows from its width to fill what is left of the line (tiles that share
      * each line, CSS `flex: 1 1 <width>`), 'fixed' keeps its width (tiles of a strip that
-     * scrolls sideways, CSS `flex: 0 0 auto`).
+     * scrolls sideways, CSS `flex: 0 0 auto`), 'grow-keep' grows but never shrinks (cards of
+     * a strip that share a wide screen and scroll on a narrow one, CSS `flex: 1 0 <width>`).
      */
     public $flexSize = '';
 
@@ -669,6 +670,7 @@ abstract class Block extends Component
             (new SelectProperty('flexSize', __('Size in a row'), [
                 '' => __('Shrink when the line is short'),
                 'grow' => __('Grow to fill the line'),
+                'grow-keep' => __('Grow to fill the line, never shrink'),
                 'fixed' => __('Keep its width'),
             ], defaultValue: $this->flexSize))
                 ->setGroup('layout', __('Layout'), 3, 'heroicon-o-rectangle-group'),

@@ -116,4 +116,15 @@ class GridRowAndBoxOnceTest extends TestCase
             $this->assertStringNotContainsString('max-width', (string) $service->getInlineStylesFromProperties(['maxWidthPx' => $value]), "'{$value}'");
         }
     }
+
+    /** Cards of a strip: grow to share a wide screen, never shrink (it scrolls instead). */
+    #[Test]
+    public function a_block_can_grow_without_ever_shrinking(): void
+    {
+        $classes = app(PageBuilderService::class)->getCssClassesFromProperties(['flexSize' => 'grow-keep']);
+
+        $this->assertStringContainsString('grow', $classes);
+        $this->assertStringContainsString('shrink-0', $classes);
+        $this->assertStringNotContainsString('min-w-0', $classes);
+    }
 }

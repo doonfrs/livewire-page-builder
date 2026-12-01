@@ -1,0 +1,12 @@
+main .mx-auto .@container {font-size:0}
+  div .inline-block .content-center .w-full
+    div .flex .flex-row .flex-nowrap .justify-start .overflow-x-auto .w-full .gap-5 .@3xl:gap-6 .@7xl:gap-10 .h-full
+      div .inline-block .grow .shrink-0 .content-center .w-[74%] .@3xl:w-[300px]
+        div .h-full .w-full .content-center {font-size:initial}
+          [c1]
+      div .inline-block .grow .shrink-0 .content-center .w-[74%] .@3xl:w-[300px]
+        div .h-full .w-full .content-center {font-size:initial}
+          [c2]
+      div .inline-block .grow .shrink-0 .content-center .w-[74%] .@3xl:w-[300px]
+        div .h-full .w-full .content-center {font-size:initial}
+          [c3]

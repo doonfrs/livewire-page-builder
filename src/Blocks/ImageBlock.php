@@ -4,6 +4,7 @@ namespace Trinavo\LivewirePageBuilder\Blocks;
 
 use Trinavo\LivewirePageBuilder\Support\Block;
 use Trinavo\LivewirePageBuilder\Support\Properties\CheckboxProperty;
+use Trinavo\LivewirePageBuilder\Support\Properties\ColorProperty;
 use Trinavo\LivewirePageBuilder\Support\Properties\FlexibleSizeProperty;
 use Trinavo\LivewirePageBuilder\Support\Properties\ImageProperty;
 use Trinavo\LivewirePageBuilder\Support\Properties\SelectProperty;
@@ -41,6 +42,62 @@ class ImageBlock extends Block
 
     /** Mirror the picture left to right: '' never, 'always', or 'rtl' only in right-to-left languages. */
     public $flip = '';
+
+    /**
+     * A soft shadow that follows the picture's own outline (a cut-out casts it, not its
+     * box): px down, px of blur, and its colour (empty: a quarter black).
+     */
+    public $shadowY = '';
+
+    public $shadowBlur = '';
+
+    public $shadowColor = null;
+
+    /** '' keeps the corners; 'arch' rounds the top fully, the bottom keeps the corner size. */
+    public $cornerShape = '';
+
+    /** A line around the picture (following its corners): px wide, its colour, px away. */
+    public $outlineWidth = '';
+
+    public $outlineColor = null;
+
+    public $outlineOffset = '';
+
+    /**
+     * Sized by height (a cut-out standing in a tile): px on phones, px on computers and how
+     * fast it grows between (vw); as wide as the height allows, centred.
+     */
+    public $heightMobile = '';
+
+    public $heightDesktop = '';
+
+    public $heightFluid = '';
+
+    /** Or sized by width (a small cut-out): px on phones, px on computers, how fast it grows. */
+    public $widthMobile = '';
+
+    public $widthDesktop = '';
+
+    public $widthFluid = '';
+
+    /** Where a picture sized by height or width sits in its cell: '' the middle, 'start', 'end'. */
+    public $sizedAlign = '';
+
+    public const WIDTHS = ['60', '72', '84', '96', '100', '110', '120', '130', '140', '150', '160', '170', '180', '200', '220', '240', '260', '280', '300', '320', '360', '400'];
+
+    public const WIDTH_FLUIDS = ['6', '8', '10', '11', '12', '14', '15', '16', '18', '20', '24'];
+
+    public const SHADOW_OFFSETS = ['2', '3', '4', '6', '8', '10', '12', '14', '16', '18', '20', '24', '28', '32'];
+
+    public const SHADOW_BLURS = ['4', '6', '8', '10', '12', '14', '16', '18', '20', '24', '28', '32', '40'];
+
+    public const OUTLINE_WIDTHS = ['1', '2', '3'];
+
+    public const OUTLINE_OFFSETS = ['0', '2', '3', '4', '5', '6', '8', '10', '12', '16'];
+
+    public const HEIGHTS = ['80', '100', '120', '130', '140', '150', '160', '180', '200', '210', '220', '240', '260', '280', '300', '320', '360', '400'];
+
+    public const HEIGHT_FLUIDS = ['8', '10', '12', '14', '15', '16', '18', '20', '24', '28', '32'];
 
     /** Languages written right to left, where a picture mirrored for them faces the text. */
     private const RTL_LOCALES = ['ar', 'he', 'fa', 'ur'];
@@ -96,6 +153,20 @@ class ImageBlock extends Block
             new SelectProperty('focusX', __('Keep in view across'), ['' => __('Middle')] + $this->options(self::FOCUS, fn ($pct) => $pct.'%'), $this->focusX),
             new SelectProperty('focusY', __('Keep in view down'), ['' => __('Middle')] + $this->options(self::FOCUS, fn ($pct) => $pct.'%'), $this->focusY),
             new SelectProperty('flip', __('Mirror the picture'), ['' => __('No'), 'always' => __('Always'), 'rtl' => __('In right-to-left languages')], $this->flip),
+            new SelectProperty('cornerShape', __('Corner shape'), ['' => __('As set above'), 'arch' => __('Arch (round top)')], $this->cornerShape),
+            new SelectProperty('shadowY', __('Shadow under the picture'), ['' => __('None')] + $this->options(self::SHADOW_OFFSETS, fn ($px) => $px.' px'), $this->shadowY),
+            new SelectProperty('shadowBlur', __('Shadow softness'), ['' => __('Default')] + $this->options(self::SHADOW_BLURS, fn ($px) => $px.' px'), $this->shadowBlur),
+            new ColorProperty('shadowColor', __('Shadow colour'), null),
+            new SelectProperty('outlineWidth', __('Outline'), ['' => __('None')] + $this->options(self::OUTLINE_WIDTHS, fn ($px) => $px.' px'), $this->outlineWidth),
+            new ColorProperty('outlineColor', __('Outline colour'), null),
+            new SelectProperty('outlineOffset', __('Outline distance'), ['' => '0 px'] + $this->options(self::OUTLINE_OFFSETS, fn ($px) => $px.' px'), $this->outlineOffset),
+            new SelectProperty('heightMobile', __('Height on phones'), ['' => __('As wide as the cell')] + $this->options(self::HEIGHTS, fn ($px) => $px.' px'), $this->heightMobile),
+            new SelectProperty('heightDesktop', __('Height on computers'), ['' => __('Same as on phones')] + $this->options(self::HEIGHTS, fn ($px) => $px.' px'), $this->heightDesktop),
+            new SelectProperty('heightFluid', __('How fast the height grows with the screen'), ['' => __('Default')] + $this->options(self::HEIGHT_FLUIDS, fn ($vw) => $vw.'vw'), $this->heightFluid),
+            new SelectProperty('widthMobile', __('Width on phones'), ['' => __('As wide as the cell')] + $this->options(self::WIDTHS, fn ($px) => $px.' px'), $this->widthMobile),
+            new SelectProperty('widthDesktop', __('Width on computers'), ['' => __('Same as on phones')] + $this->options(self::WIDTHS, fn ($px) => $px.' px'), $this->widthDesktop),
+            new SelectProperty('widthFluid', __('How fast the width grows with the screen'), ['' => __('Default')] + $this->options(self::WIDTH_FLUIDS, fn ($vw) => $vw.'vw'), $this->widthFluid),
+            new SelectProperty('sizedAlign', __('Position of a sized picture'), ['' => __('Center'), 'start' => __('Start'), 'end' => __('End')], $this->sizedAlign),
         ];
     }
 
@@ -137,8 +208,64 @@ class ImageBlock extends Block
         if ($this->flip === 'always' || ($this->flip === 'rtl' && in_array(app()->getLocale(), self::RTL_LOCALES, true))) {
             $style[] = 'transform: scaleX(-1)';
         }
+        if ($this->cornerShape === 'arch') {
+            $style[] = "border-radius: 9999px 9999px {$radiusPx}px {$radiusPx}px";
+        }
+        $shadowY = $this->listed($this->shadowY, self::SHADOW_OFFSETS);
+        if ($shadowY !== null) {
+            $blur = $this->listed($this->shadowBlur, self::SHADOW_BLURS) ?? $shadowY;
+            $style[] = "filter: drop-shadow(0 {$shadowY}px {$blur}px ".($this->cssColor('shadowColor') ?? 'rgba(0, 0, 0, 0.25)').')';
+        }
+        $outline = $this->listed($this->outlineWidth, self::OUTLINE_WIDTHS);
+        if ($outline !== null) {
+            $style[] = "outline: {$outline}px solid ".($this->cssColor('outlineColor') ?? 'currentColor');
+            $style[] = 'outline-offset: '.($this->listed($this->outlineOffset, self::OUTLINE_OFFSETS) ?? '0').'px';
+        }
+        $low = $this->listed($this->heightMobile, self::HEIGHTS);
+        $narrow = $this->listed($this->widthMobile, self::WIDTHS);
+        if ($low !== null) {
+            $high = $this->listed($this->heightDesktop, self::HEIGHTS) ?? $low;
+            $fluid = $this->listed($this->heightFluid, self::HEIGHT_FLUIDS);
+            $style[] = 'height: '.($high === $low || $fluid === null ? "{$low}px" : "clamp({$low}px, {$fluid}vw, {$high}px)");
+            $style[] = 'width: auto';
+            $style[] = 'max-width: 100%';
+        } elseif ($narrow !== null) {
+            $wide = $this->listed($this->widthDesktop, self::WIDTHS) ?? $narrow;
+            $fluid = $this->listed($this->widthFluid, self::WIDTH_FLUIDS);
+            $style[] = 'width: '.($wide === $narrow || $fluid === null ? "{$narrow}px" : "clamp({$narrow}px, {$fluid}vw, {$wide}px)");
+            $style[] = 'max-width: 100%';
+        }
+        if ($low !== null || $narrow !== null) {
+            $style[] = match ($this->sizedAlign) {
+                'start' => 'margin-inline-end: auto',
+                'end' => 'margin-inline-start: auto',
+                default => 'margin-inline: auto',
+            };
+        }
 
         return $style === [] ? '' : ' style="'.implode('; ', $style).'"';
+    }
+
+    private function listed(string|int|null $value, array $allowed): ?string
+    {
+        return in_array((string) $value, $allowed, true) ? (string) $value : null;
+    }
+
+    /** A colour option as a CSS value: its own value, or a theme colour's variable. */
+    private function cssColor(string $property): ?string
+    {
+        $color = $this->parseColorProperty($property);
+        if ($color->isEmpty()) {
+            return null;
+        }
+        if ($color->isCss()) {
+            return $color->value;
+        }
+        [$name, $alpha] = array_pad(explode('/', (string) $color->value, 2), 2, null);
+
+        return $alpha !== null && is_numeric($alpha)
+            ? "color-mix(in oklab, var(--color-{$name}) {$alpha}%, transparent)"
+            : "var(--color-{$name})";
     }
 
     public function render()

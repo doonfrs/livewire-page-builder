@@ -65,4 +65,41 @@ class ImageBlockShapeTest extends TestCase
             $this->assertContains($name, $names);
         }
     }
+
+    /** A cut-out standing in a tile: sized by height, a shadow that follows its outline. */
+    #[Test]
+    public function a_cut_out_takes_a_height_that_grows_and_a_drop_shadow(): void
+    {
+        $html = $this->html(['objectFit' => 'contain', 'heightMobile' => '150', 'heightDesktop' => '210', 'heightFluid' => '15', 'shadowY' => '14', 'shadowBlur' => '14', 'shadowColor' => 'rgba(74, 42, 29, 0.18)']);
+
+        $this->assertStringContainsString('filter: drop-shadow(0 14px 14px rgba(74, 42, 29, 0.18)); height: clamp(150px, 15vw, 210px); width: auto; max-width: 100%; margin-inline: auto', $html);
+        $this->assertStringContainsString('height: 200px;', $this->html(['heightMobile' => '200']));
+        $this->assertStringContainsString('drop-shadow(0 8px 8px rgba(0, 0, 0, 0.25))', $this->html(['shadowY' => '8']));
+    }
+
+    /** An arched frame: round top, the corner size at the bottom, an outline set off it. */
+    #[Test]
+    public function an_arch_with_an_outline_set_off_the_picture(): void
+    {
+        $html = $this->html(['borderRadius' => 10, 'cornerShape' => 'arch', 'outlineWidth' => '1', 'outlineColor' => '#5B3A66', 'outlineOffset' => '6']);
+
+        $this->assertStringContainsString('border-radius: 9999px 9999px 10px 10px; outline: 1px solid #5B3A66; outline-offset: 6px', $html);
+        $this->assertStringContainsString('outline: 2px solid var(--color-primary)', $this->html(['outlineWidth' => '2', 'outlineColor' => 'primary']));
+    }
+
+    /** A small cut-out sized by width, pushed to the end side. */
+    #[Test]
+    public function a_small_cut_out_takes_a_width_that_grows_and_sits_at_the_end(): void
+    {
+        $this->assertStringContainsString('width: clamp(84px, 11vw, 150px); max-width: 100%; margin-inline-start: auto', $this->html(['widthMobile' => '84', 'widthDesktop' => '150', 'widthFluid' => '11', 'sizedAlign' => 'end']));
+        $this->assertStringContainsString('width: 120px; max-width: 100%; margin-inline: auto', $this->html(['widthMobile' => '120']));
+    }
+
+    #[Test]
+    public function values_outside_the_new_lists_are_ignored(): void
+    {
+        $html = $this->html(['shadowY' => '99', 'outlineWidth' => '1px; color: red', 'heightMobile' => 'tall', 'cornerShape' => 'blob']);
+
+        $this->assertSame('<figure class="w-full"><img src="/a.webp" alt="" class="w-full h-auto object-cover" /></figure>', $html);
+    }
 }
