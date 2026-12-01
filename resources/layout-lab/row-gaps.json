@@ -1,0 +1,69 @@
+{
+  "about": "A wrapping row whose space between lines (18px) differs from its gap (40px), with half steps.",
+  "rows": {
+    "r1": {
+      "properties": {
+        "flexWrap": "wrap",
+        "justifyContent": "justify-start",
+        "mobileGap": "10",
+        "tabletGap": "10",
+        "desktopGap": "10",
+        "mobileRowGap": "4.5",
+        "tabletRowGap": "4.5",
+        "desktopRowGap": "4.5"
+      },
+      "blocks": {
+        "g1": {
+          "alias": "lab-box",
+          "properties": {
+            "label": "g1",
+            "boxHeight": "40",
+            "mobileWidth": "w-[300px]",
+            "tabletWidth": "w-[300px]",
+            "desktopWidth": "w-[300px]"
+          }
+        },
+        "g2": {
+          "alias": "lab-box",
+          "properties": {
+            "label": "g2",
+            "boxHeight": "40",
+            "mobileWidth": "w-[300px]",
+            "tabletWidth": "w-[300px]",
+            "desktopWidth": "w-[300px]"
+          }
+        },
+        "g3": {
+          "alias": "lab-box",
+          "properties": {
+            "label": "g3",
+            "boxHeight": "40",
+            "mobileWidth": "w-[300px]",
+            "tabletWidth": "w-[300px]",
+            "desktopWidth": "w-[300px]"
+          }
+        },
+        "g4": {
+          "alias": "lab-box",
+          "properties": {
+            "label": "g4",
+            "boxHeight": "40",
+            "mobileWidth": "w-[300px]",
+            "tabletWidth": "w-[300px]",
+            "desktopWidth": "w-[300px]"
+          }
+        },
+        "g5": {
+          "alias": "lab-box",
+          "properties": {
+            "label": "g5",
+            "boxHeight": "40",
+            "mobileWidth": "w-[300px]",
+            "tabletWidth": "w-[300px]",
+            "desktopWidth": "w-[300px]"
+          }
+        }
+      }
+    }
+  }
+}

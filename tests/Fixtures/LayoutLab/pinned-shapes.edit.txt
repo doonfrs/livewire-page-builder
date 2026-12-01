@@ -1,0 +1,36 @@
+div .mx-auto .@container {font-size:0}
+  div .border .relative .block .mx-auto .content-center .w-full {font-size:initial}
+    div .h-full
+      div .row-blocks .pt-10 .pb-10 .flex .flex-row .justify-center .w-full .h-full {font-size:0}
+        div .inline-block .overflow-hidden .content-center .relative .w-full .border {font-size:initial}
+          div .relative .h-full .content-center
+            div .relative .h-full
+              div .border .relative .block .mx-auto .overflow-hidden .content-center .relative .w-full {font-size:initial}
+                div .relative .h-full
+                  div .row-blocks .pt-10 .pb-10 .w-full .h-full {font-size:0}
+                    div .inline-block .content-center .absolute .w-[120px] .border {font-size:initial; top:-40px; inset-inline-end:-30px}
+                      div .relative .h-full .content-center
+                        div .h-full
+                          div .relative .h-full .content-center
+                            [big]
+                    div .inline-block .content-center .absolute .w-[80px] .border {font-size:initial; bottom:-30px; inset-inline-end:60px}
+                      div .relative .h-full .content-center
+                        div .h-full
+                          div .relative .h-full .content-center
+                            [small]
+                    div .inline-block .pt-6 .pr-6 .pb-6 .pl-6 .content-center .relative .w-full .border {font-size:initial}
+                      div .relative .h-full .content-center
+                        div .relative .h-full
+                          div .border .relative .block .mx-auto .content-center .relative .w-full {font-size:initial}
+                            div .relative .h-full
+                              div .row-blocks .pt-10 .pb-10 .flex .flex-row .flex-wrap .justify-between .items-center .w-full .gap-10 .@3xl:gap-10 .@7xl:gap-10 .gap-y-4.5 .@3xl:gap-y-4.5 .@7xl:gap-y-4.5 .h-full {font-size:0}
+                                div .inline-block .content-center .w-[300px] .border {font-size:initial}
+                                  div .relative .h-full .content-center
+                                    div .h-full
+                                      div .relative .h-full .content-center
+                                        [a]
+                                div .inline-block .content-center .w-[160px] .border {font-size:initial}
+                                  div .relative .h-full .content-center
+                                    div .h-full
+                                      div .relative .h-full .content-center
+                                        [b]

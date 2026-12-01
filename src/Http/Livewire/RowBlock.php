@@ -55,6 +55,13 @@ class RowBlock extends Block
 
     public $desktopGap = null;
 
+    /** Space between lines of a wrapping row, when it differs from the gap. Empty: the gap. */
+    public $mobileRowGap = '';
+
+    public $tabletRowGap = '';
+
+    public $desktopRowGap = '';
+
     public $contentAlign = 'content-center';
 
     /** Columns when the row is a grid (`flex` = grid), per screen. */
@@ -731,19 +738,9 @@ class RowBlock extends Block
 
     public function getPageBuilderProperties(): array
     {
-        $gapOptions = [
-            '0' => '0',
-            '1' => '1',
-            '2' => '2',
-            '3' => '3',
-            '4' => '4',
-            '5' => '5',
-            '6' => '6',
-            '7' => '7',
-            '8' => '8',
-            '9' => '9',
-            '10' => '10',
-        ];
+        // Tailwind's 4px steps, with the half steps between them (0 to 40px).
+        $steps = ['0', '0.5', '1', '1.5', '2', '2.5', '3', '3.5', '4', '4.5', '5', '6', '7', '8', '9', '10'];
+        $gapOptions = array_combine($steps, $steps);
 
         $columnOptions = array_combine(
             array_map('strval', self::GRID_COLUMNS),
@@ -876,6 +873,25 @@ class RowBlock extends Block
                 defaultValue: $this->gridColumnsDesktop,
                 options: $columnOptions,
             ))->setGroup('gridColumns', __('Grid columns'), 3, 'heroicon-o-squares-2x2'),
+
+            (new SelectProperty(
+                name: 'mobileRowGap',
+                label: __('Mobile'),
+                defaultValue: $this->mobileRowGap,
+                options: ['' => __('Same as the gap')] + $gapOptions,
+            ))->setGroup('rowGap', __('Space between lines'), 3, 'heroicon-o-bars-3'),
+            (new SelectProperty(
+                name: 'tabletRowGap',
+                label: __('Tablet'),
+                defaultValue: $this->tabletRowGap,
+                options: ['' => __('Same as the gap')] + $gapOptions,
+            ))->setGroup('rowGap', __('Space between lines'), 3, 'heroicon-o-bars-3'),
+            (new SelectProperty(
+                name: 'desktopRowGap',
+                label: __('Desktop'),
+                defaultValue: $this->desktopRowGap,
+                options: ['' => __('Same as the gap')] + $gapOptions,
+            ))->setGroup('rowGap', __('Space between lines'), 3, 'heroicon-o-bars-3'),
 
             (new SelectProperty(
                 name: 'mobileGap',

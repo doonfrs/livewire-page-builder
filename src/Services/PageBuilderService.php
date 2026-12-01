@@ -339,6 +339,14 @@ class PageBuilderService
             $classes[] = "@7xl:gap-$desktopGap";
         }
 
+        // Space between lines, when it differs from the gap (RowBlock: Space between lines).
+        foreach (['mobileRowGap' => '', 'tabletRowGap' => '@3xl:', 'desktopRowGap' => '@7xl:'] as $name => $prefix) {
+            $rowGap = (string) ($properties[$name] ?? '');
+            if ($rowGap !== '' && preg_match('/^\d+(\.5)?$/', $rowGap)) {
+                $classes[] = "{$prefix}gap-y-{$rowGap}";
+            }
+        }
+
         $contentCentered = $properties['contentCentered'] ?? false;
         if ($contentCentered) {
             $classes[] = 'mx-auto';
@@ -430,6 +438,10 @@ class PageBuilderService
 
         if ($selfCentered) {
             $classes[] = 'mx-auto';
+        }
+
+        if (! empty($properties['clipContent'])) {
+            $classes[] = 'overflow-hidden';
         }
 
         // Sizing in a flex row (Block::$flexSize). A growing block may also shrink below
@@ -747,6 +759,15 @@ class PageBuilderService
         $boxShadowStyles = $this->getBoxShadowInlineStylesFromProperties($properties);
         if (count($boxShadowStyles) > 0) {
             $styles = array_merge($styles, $boxShadowStyles);
+        }
+
+        // Offsets of a block placed freely (Block::$insetTop...): px, start and end swap
+        // in a right-to-left page.
+        foreach (['insetTop' => 'top', 'insetBottom' => 'bottom', 'insetStart' => 'inset-inline-start', 'insetEnd' => 'inset-inline-end'] as $name => $css) {
+            $value = trim((string) ($properties[$name] ?? ''));
+            if ($value !== '' && is_numeric($value)) {
+                $styles[] = $css.': '.((float) $value + 0).'px';
+            }
         }
 
         $styleString = implode(';', $styles);

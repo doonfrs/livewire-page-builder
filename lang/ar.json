@@ -481,5 +481,12 @@
     "Hide the scrollbar": "إخفاء شريط التمرير",
     "Size in a row": "الحجم داخل الصف",
     "Shrink when the line is short": "يتقلص عندما يضيق السطر",
-    "Keep its width": "يحافظ على عرضه"
+    "Keep its width": "يحافظ على عرضه",
+    "Offset from the top (px)": "البعد عن الأعلى (px)",
+    "Offset from the bottom (px)": "البعد عن الأسفل (px)",
+    "Offset from the start side (px)": "البعد عن جهة البداية (px)",
+    "Offset from the end side (px)": "البعد عن جهة النهاية (px)",
+    "Hide what spills out": "إخفاء ما يخرج عن الحدود",
+    "Space between lines": "المسافة بين الأسطر",
+    "Same as the gap": "مثل المسافة بين العناصر"
 }

@@ -134,6 +134,22 @@ abstract class Block extends Component
      */
     public $flexSize = '';
 
+    /**
+     * px from the edges of the box an absolute (or fixed, sticky) block is placed in: the
+     * top, the bottom, and the start and end sides, which swap in a right-to-left page.
+     * Negative lets a shape spill over an edge. Empty sets none.
+     */
+    public $insetTop = '';
+
+    public $insetBottom = '';
+
+    public $insetStart = '';
+
+    public $insetEnd = '';
+
+    /** Hide whatever spills out of the block's box (a shape pinned half outside it). */
+    public $clipContent = false;
+
     public $textAlign = null;
 
     // Font size properties
@@ -657,6 +673,16 @@ abstract class Block extends Component
                 'fixed' => __('Fixed'),
                 'sticky' => __('Sticky'),
             ], defaultValue: $this->position))
+                ->setGroup('layout', __('Layout'), 3, 'heroicon-o-rectangle-group'),
+            (new TextProperty('insetTop', __('Offset from the top (px)'), defaultValue: $this->insetTop))
+                ->setGroup('layout', __('Layout'), 3, 'heroicon-o-rectangle-group'),
+            (new TextProperty('insetBottom', __('Offset from the bottom (px)'), defaultValue: $this->insetBottom))
+                ->setGroup('layout', __('Layout'), 3, 'heroicon-o-rectangle-group'),
+            (new TextProperty('insetStart', __('Offset from the start side (px)'), defaultValue: $this->insetStart))
+                ->setGroup('layout', __('Layout'), 3, 'heroicon-o-rectangle-group'),
+            (new TextProperty('insetEnd', __('Offset from the end side (px)'), defaultValue: $this->insetEnd))
+                ->setGroup('layout', __('Layout'), 3, 'heroicon-o-rectangle-group'),
+            (new CheckboxProperty('clipContent', __('Hide what spills out'), defaultValue: $this->clipContent))
                 ->setGroup('layout', __('Layout'), 3, 'heroicon-o-rectangle-group'),
             (new SelectProperty('zIndex', __('Z-Index'), [
                 '' => __('Auto (Default)'),
@@ -1247,6 +1273,9 @@ abstract class Block extends Component
         ];
     }
 
+    /** Corner sizes in px offered besides the named ones (safelisted in safe-classes-tiles). */
+    public const RADIUS_PX = [10, 14, 18, 20, 22, 26, 28, 30, 32, 36, 40, 48];
+
     public function getBorderRadiusList(): array
     {
         return [
@@ -1259,6 +1288,11 @@ abstract class Block extends Component
             'rounded-xl' => __('Extra Large'),
             'rounded-2xl' => __('2X Large'),
             'rounded-3xl' => __('3X Large'),
+            // Exact sizes the themes use.
+            ...array_combine(
+                array_map(fn (int $px) => "rounded-[{$px}px]", self::RADIUS_PX),
+                array_map(fn (int $px) => "{$px} px", self::RADIUS_PX),
+            ),
             'rounded-full' => __('Full'),
         ];
     }

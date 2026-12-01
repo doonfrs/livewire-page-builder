@@ -1,0 +1,17 @@
+main .mx-auto .@container {font-size:0}
+  div .inline-block .content-center .w-full
+    div .flex .flex-row .justify-center .w-full .h-full
+      div .inline-block .overflow-hidden .content-center .relative .w-full
+        div .h-full .w-full {font-size:initial}
+          div .block .mx-auto .overflow-hidden .content-center .relative .w-full {font-size:initial}
+            div .row-blocks .w-full .h-full
+              div .inline-block .content-center .absolute .w-[120px] {top:-40px; inset-inline-end:-30px}
+                [big]
+              div .inline-block .content-center .absolute .w-[80px] {bottom:-30px; inset-inline-end:60px}
+                [small]
+              div .block .mx-auto .pt-6 .pr-6 .pb-6 .pl-6 .content-center .relative .w-full {font-size:initial}
+                div .row-blocks .flex .flex-row .flex-wrap .justify-between .items-center .w-full .gap-10 .@3xl:gap-10 .@7xl:gap-10 .gap-y-4.5 .@3xl:gap-y-4.5 .@7xl:gap-y-4.5 .h-full
+                  div .inline-block .content-center .w-[300px]
+                    [a]
+                  div .inline-block .content-center .w-[160px]
+                    [b]

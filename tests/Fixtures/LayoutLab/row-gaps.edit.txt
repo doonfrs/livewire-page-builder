@@ -1,0 +1,29 @@
+div .mx-auto .@container {font-size:0}
+  div .border .relative .block .mx-auto .content-center .w-full {font-size:initial}
+    div .h-full
+      div .row-blocks .pt-10 .pb-10 .flex .flex-row .flex-wrap .justify-start .w-full .gap-10 .@3xl:gap-10 .@7xl:gap-10 .gap-y-4.5 .@3xl:gap-y-4.5 .@7xl:gap-y-4.5 .h-full {font-size:0}
+        div .inline-block .content-center .w-[300px] .border {font-size:initial}
+          div .relative .h-full .content-center
+            div .h-full
+              div .relative .h-full .content-center
+                [g1]
+        div .inline-block .content-center .w-[300px] .border {font-size:initial}
+          div .relative .h-full .content-center
+            div .h-full
+              div .relative .h-full .content-center
+                [g2]
+        div .inline-block .content-center .w-[300px] .border {font-size:initial}
+          div .relative .h-full .content-center
+            div .h-full
+              div .relative .h-full .content-center
+                [g3]
+        div .inline-block .content-center .w-[300px] .border {font-size:initial}
+          div .relative .h-full .content-center
+            div .h-full
+              div .relative .h-full .content-center
+                [g4]
+        div .inline-block .content-center .w-[300px] .border {font-size:initial}
+          div .relative .h-full .content-center
+            div .h-full
+              div .relative .h-full .content-center
+                [g5]

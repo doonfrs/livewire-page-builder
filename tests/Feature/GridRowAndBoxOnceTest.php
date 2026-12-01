@@ -71,4 +71,37 @@ class GridRowAndBoxOnceTest extends TestCase
             $this->assertMatchesRegularExpression('/(^|\s)mb-2(\s|$)/', $row->makeClasses());
         }
     }
+
+    #[Test]
+    public function a_row_can_space_its_lines_apart_from_its_gap(): void
+    {
+        $classes = $this->rowClasses(['flexWrap' => 'wrap', 'mobileGap' => '10', 'mobileRowGap' => '4.5', 'desktopRowGap' => '6']);
+
+        $this->assertStringContainsString('gap-10 gap-y-4.5 @7xl:gap-y-6', $classes);
+        $this->assertStringNotContainsString('gap-y', $this->rowClasses(['mobileGap' => '4']), 'no space between lines: the gap does both, as before');
+        $this->assertStringNotContainsString('gap-y', $this->rowClasses(['mobileRowGap' => '4; color: red']));
+    }
+
+    #[Test]
+    public function a_block_placed_freely_takes_offsets_that_swap_in_right_to_left(): void
+    {
+        $service = app(PageBuilderService::class);
+        $styles = $service->getInlineStylesFromProperties(['position' => 'absolute', 'insetTop' => '-80', 'insetEnd' => '-60', 'insetBottom' => '', 'insetStart' => 'left']);
+
+        $this->assertStringContainsString('top: -80px', $styles);
+        $this->assertStringContainsString('inset-inline-end: -60px', $styles);
+        $this->assertStringNotContainsString('bottom', $styles);
+        $this->assertStringNotContainsString('inset-inline-start', $styles, 'not a number: no offset');
+        $this->assertSame('', (string) $service->getInlineStylesFromProperties([]));
+    }
+
+    #[Test]
+    public function a_block_can_hide_what_spills_out_and_take_corners_in_px(): void
+    {
+        $service = app(PageBuilderService::class);
+
+        $this->assertStringContainsString('overflow-hidden', $service->getCssClassesFromProperties(['clipContent' => true]));
+        $this->assertStringNotContainsString('overflow-hidden', $service->getCssClassesFromProperties([]));
+        $this->assertArrayHasKey('rounded-[28px]', (new RowBlock)->getBorderRadiusList());
+    }
 }

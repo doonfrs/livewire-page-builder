@@ -1,0 +1,109 @@
+{
+  "about": "A panel (28px corners, hiding what spills out) with two shapes pinned by offsets from its end side, top and bottom, half outside it, under a padded row of words. The shapes swap sides in Arabic.",
+  "rows": {
+    "r1": {
+      "properties": {},
+      "blocks": {
+        "panel": {
+          "alias": "row",
+          "properties": {
+            "mobileWidth": "w-full",
+            "tabletWidth": "w-full",
+            "desktopWidth": "w-full",
+            "backgroundColor": "#0e8a47",
+            "borderRadius": "rounded-[28px]",
+            "position": "relative",
+            "clipContent": true,
+            "boxOnce": true,
+            "flex": "none"
+          },
+          "blocks": {
+            "big": {
+              "alias": "lab-box",
+              "properties": {
+                "label": "big",
+                "boxHeight": "120",
+                "mobileWidth": "w-[120px]",
+                "tabletWidth": "w-[120px]",
+                "desktopWidth": "w-[120px]",
+                "position": "absolute",
+                "insetEnd": "-30",
+                "insetTop": "-40",
+                "borderRadius": "rounded-full",
+                "backgroundColor": "#0b5e31"
+              }
+            },
+            "small": {
+              "alias": "lab-box",
+              "properties": {
+                "label": "small",
+                "boxHeight": "80",
+                "mobileWidth": "w-[80px]",
+                "tabletWidth": "w-[80px]",
+                "desktopWidth": "w-[80px]",
+                "position": "absolute",
+                "insetEnd": "60",
+                "insetBottom": "-30",
+                "borderRadius": "rounded-full",
+                "backgroundColor": "rgba(232, 71, 139, .9)"
+              }
+            },
+            "words": {
+              "alias": "row",
+              "properties": {
+                "mobileWidth": "w-full",
+                "tabletWidth": "w-full",
+                "desktopWidth": "w-full",
+                "mobilePaddingTop": 6,
+                "mobilePaddingRight": 6,
+                "mobilePaddingBottom": 6,
+                "mobilePaddingLeft": 6,
+                "tabletPaddingTop": 6,
+                "tabletPaddingRight": 6,
+                "tabletPaddingBottom": 6,
+                "tabletPaddingLeft": 6,
+                "desktopPaddingTop": 6,
+                "desktopPaddingRight": 6,
+                "desktopPaddingBottom": 6,
+                "desktopPaddingLeft": 6,
+                "position": "relative",
+                "widthWhenNested": true,
+                "flexWrap": "wrap",
+                "justifyContent": "justify-between",
+                "alignItems": "items-center",
+                "mobileGap": "10",
+                "tabletGap": "10",
+                "desktopGap": "10",
+                "mobileRowGap": "4.5",
+                "tabletRowGap": "4.5",
+                "desktopRowGap": "4.5"
+              },
+              "blocks": {
+                "a": {
+                  "alias": "lab-box",
+                  "properties": {
+                    "label": "a",
+                    "boxHeight": "60",
+                    "mobileWidth": "w-[300px]",
+                    "tabletWidth": "w-[300px]",
+                    "desktopWidth": "w-[300px]"
+                  }
+                },
+                "b": {
+                  "alias": "lab-box",
+                  "properties": {
+                    "label": "b",
+                    "boxHeight": "40",
+                    "mobileWidth": "w-[160px]",
+                    "tabletWidth": "w-[160px]",
+                    "desktopWidth": "w-[160px]"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

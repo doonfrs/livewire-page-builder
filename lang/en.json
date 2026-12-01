@@ -465,5 +465,12 @@
     "Hide the scrollbar": "Hide the scrollbar",
     "Size in a row": "Size in a row",
     "Shrink when the line is short": "Shrink when the line is short",
-    "Keep its width": "Keep its width"
+    "Keep its width": "Keep its width",
+    "Offset from the top (px)": "Offset from the top (px)",
+    "Offset from the bottom (px)": "Offset from the bottom (px)",
+    "Offset from the start side (px)": "Offset from the start side (px)",
+    "Offset from the end side (px)": "Offset from the end side (px)",
+    "Hide what spills out": "Hide what spills out",
+    "Space between lines": "Space between lines",
+    "Same as the gap": "Same as the gap"
 }

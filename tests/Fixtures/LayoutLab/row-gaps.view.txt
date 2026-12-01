@@ -1,0 +1,18 @@
+main .mx-auto .@container {font-size:0}
+  div .inline-block .content-center .w-full
+    div .flex .flex-row .flex-wrap .justify-start .w-full .gap-10 .@3xl:gap-10 .@7xl:gap-10 .gap-y-4.5 .@3xl:gap-y-4.5 .@7xl:gap-y-4.5 .h-full
+      div .inline-block .content-center .w-[300px]
+        div .h-full .w-full .content-center {font-size:initial}
+          [g1]
+      div .inline-block .content-center .w-[300px]
+        div .h-full .w-full .content-center {font-size:initial}
+          [g2]
+      div .inline-block .content-center .w-[300px]
+        div .h-full .w-full .content-center {font-size:initial}
+          [g3]
+      div .inline-block .content-center .w-[300px]
+        div .h-full .w-full .content-center {font-size:initial}
+          [g4]
+      div .inline-block .content-center .w-[300px]
+        div .h-full .w-full .content-center {font-size:initial}
+          [g5]
