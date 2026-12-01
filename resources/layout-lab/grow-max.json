@@ -1,0 +1,79 @@
+{
+  "about": "Tiles 150px wide that grow to share each line but stop at 220px (CSS flex: 1 1 150px; max-width: 220px), centred, 20px apart with 28px between lines: two per line on phones (a lone last tile stops at 220px in the middle), all five on one line at 220px on computers.",
+  "rows": {
+    "r1": {
+      "properties": {
+        "flexWrap": "wrap",
+        "justifyContent": "justify-center",
+        "mobileGap": "5",
+        "tabletGap": "5",
+        "desktopGap": "5",
+        "mobileRowGap": "7",
+        "tabletRowGap": "7",
+        "desktopRowGap": "7"
+      },
+      "blocks": {
+        "t1": {
+          "alias": "lab-box",
+          "properties": {
+            "label": "t1",
+            "boxHeight": "40",
+            "mobileWidth": "w-[150px]",
+            "tabletWidth": "w-[150px]",
+            "desktopWidth": "w-[150px]",
+            "flexSize": "grow",
+            "maxWidthPx": "220"
+          }
+        },
+        "t2": {
+          "alias": "lab-box",
+          "properties": {
+            "label": "t2",
+            "boxHeight": "40",
+            "mobileWidth": "w-[150px]",
+            "tabletWidth": "w-[150px]",
+            "desktopWidth": "w-[150px]",
+            "flexSize": "grow",
+            "maxWidthPx": "220"
+          }
+        },
+        "t3": {
+          "alias": "lab-box",
+          "properties": {
+            "label": "t3",
+            "boxHeight": "40",
+            "mobileWidth": "w-[150px]",
+            "tabletWidth": "w-[150px]",
+            "desktopWidth": "w-[150px]",
+            "flexSize": "grow",
+            "maxWidthPx": "220"
+          }
+        },
+        "t4": {
+          "alias": "lab-box",
+          "properties": {
+            "label": "t4",
+            "boxHeight": "40",
+            "mobileWidth": "w-[150px]",
+            "tabletWidth": "w-[150px]",
+            "desktopWidth": "w-[150px]",
+            "flexSize": "grow",
+            "maxWidthPx": "220"
+          }
+        },
+        "t5": {
+          "alias": "lab-box",
+          "properties": {
+            "label": "t5",
+            "boxHeight": "40",
+            "mobileWidth": "w-[150px]",
+            "tabletWidth": "w-[150px]",
+            "desktopWidth": "w-[150px]",
+            "flexSize": "grow",
+            "maxWidthPx": "220"
+          }
+        }
+      }
+    }
+  }
+}

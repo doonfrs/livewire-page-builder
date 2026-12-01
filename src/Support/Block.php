@@ -135,6 +135,12 @@ abstract class Block extends Component
     public $flexSize = '';
 
     /**
+     * px the block never grows past (CSS max-width): with 'grow', tiles that share each
+     * line but stop at a size, `flex: 1 1 150px; max-width: 220px`. Empty sets none.
+     */
+    public $maxWidthPx = '';
+
+    /**
      * px from the edges of the box an absolute (or fixed, sticky) block is placed in: the
      * top, the bottom, and the start and end sides, which swap in a right-to-left page.
      * Negative lets a shape spill over an edge. Empty sets none.
@@ -665,6 +671,8 @@ abstract class Block extends Component
                 'grow' => __('Grow to fill the line'),
                 'fixed' => __('Keep its width'),
             ], defaultValue: $this->flexSize))
+                ->setGroup('layout', __('Layout'), 3, 'heroicon-o-rectangle-group'),
+            (new TextProperty('maxWidthPx', __('Stop growing at (px)'), defaultValue: $this->maxWidthPx))
                 ->setGroup('layout', __('Layout'), 3, 'heroicon-o-rectangle-group'),
             (new SelectProperty('position', __('Position'), [
                 '' => __('Static (Default)'),

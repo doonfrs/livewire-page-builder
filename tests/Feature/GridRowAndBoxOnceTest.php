@@ -104,4 +104,16 @@ class GridRowAndBoxOnceTest extends TestCase
         $this->assertStringNotContainsString('overflow-hidden', $service->getCssClassesFromProperties([]));
         $this->assertArrayHasKey('rounded-[28px]', (new RowBlock)->getBorderRadiusList());
     }
+
+    /** Tiles that grow to share each line stop at a size: flex: 1 1 150px; max-width: 220px. */
+    #[Test]
+    public function a_block_can_stop_growing_at_a_size(): void
+    {
+        $service = app(PageBuilderService::class);
+
+        $this->assertStringContainsString('max-width: 220px', $service->getInlineStylesFromProperties(['flexSize' => 'grow', 'maxWidthPx' => '220']));
+        foreach (['', '0', 'wide', '-5'] as $value) {
+            $this->assertStringNotContainsString('max-width', (string) $service->getInlineStylesFromProperties(['maxWidthPx' => $value]), "'{$value}'");
+        }
+    }
 }

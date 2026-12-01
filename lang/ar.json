@@ -489,5 +489,6 @@
     "Hide what spills out": "إخفاء ما يخرج عن الحدود",
     "Space between lines": "المسافة بين الأسطر",
     "Same as the gap": "مثل المسافة بين العناصر",
-    "Language": "اللغة"
+    "Language": "اللغة",
+    "Stop growing at (px)": "يتوقف عن التمدد عند (px)"
 }

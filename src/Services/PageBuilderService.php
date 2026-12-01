@@ -770,6 +770,12 @@ class PageBuilderService
             }
         }
 
+        // The size a block stops growing at (Block::$maxWidthPx), px.
+        $maxWidth = trim((string) ($properties['maxWidthPx'] ?? ''));
+        if ($maxWidth !== '' && is_numeric($maxWidth) && (float) $maxWidth > 0) {
+            $styles[] = 'max-width: '.((float) $maxWidth + 0).'px';
+        }
+
         $styleString = implode(';', $styles);
         if (trim($styleString) !== '') {
             $styleString .= ';';

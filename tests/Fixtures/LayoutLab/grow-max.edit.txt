@@ -1,0 +1,29 @@
+div .mx-auto .@container {font-size:0}
+  div .border .relative .block .mx-auto .content-center .w-full {font-size:initial}
+    div .h-full
+      div .row-blocks .pt-10 .pb-10 .flex .flex-row .flex-wrap .justify-center .w-full .gap-5 .@3xl:gap-5 .@7xl:gap-5 .gap-y-7 .@3xl:gap-y-7 .@7xl:gap-y-7 .h-full {font-size:0}
+        div .inline-block .grow .min-w-0 .content-center .w-[150px] .border {font-size:initial; max-width:220px}
+          div .relative .h-full .content-center
+            div .h-full
+              div .relative .h-full .content-center
+                [t1]
+        div .inline-block .grow .min-w-0 .content-center .w-[150px] .border {font-size:initial; max-width:220px}
+          div .relative .h-full .content-center
+            div .h-full
+              div .relative .h-full .content-center
+                [t2]
+        div .inline-block .grow .min-w-0 .content-center .w-[150px] .border {font-size:initial; max-width:220px}
+          div .relative .h-full .content-center
+            div .h-full
+              div .relative .h-full .content-center
+                [t3]
+        div .inline-block .grow .min-w-0 .content-center .w-[150px] .border {font-size:initial; max-width:220px}
+          div .relative .h-full .content-center
+            div .h-full
+              div .relative .h-full .content-center
+                [t4]
+        div .inline-block .grow .min-w-0 .content-center .w-[150px] .border {font-size:initial; max-width:220px}
+          div .relative .h-full .content-center
+            div .h-full
+              div .relative .h-full .content-center
+                [t5]

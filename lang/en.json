@@ -473,5 +473,6 @@
     "Hide what spills out": "Hide what spills out",
     "Space between lines": "Space between lines",
     "Same as the gap": "Same as the gap",
-    "Language": "Language"
+    "Language": "Language",
+    "Stop growing at (px)": "Stop growing at (px)"
 }
