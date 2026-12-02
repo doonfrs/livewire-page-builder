@@ -4,6 +4,7 @@ namespace Trinavo\LivewirePageBuilder\Blocks;
 
 use Trinavo\LivewirePageBuilder\Support\Block;
 use Trinavo\LivewirePageBuilder\Support\Properties\RichTextProperty;
+use Trinavo\LivewirePageBuilder\Support\QuillLists;
 use Trinavo\LivewirePageBuilder\Support\VariablesParser;
 
 class RichText extends Block
@@ -134,7 +135,7 @@ class RichText extends Block
 
         // In edit mode, don't parse variables to make them editable
         if ($this->editMode) {
-            $content = $this->convertQuillClassesToTailwind($content);
+            $content = $this->convertQuillClassesToTailwind(QuillLists::toSemantic($content));
 
             return $proseDiv.'
                 '.$content.'
@@ -142,7 +143,7 @@ class RichText extends Block
         } else {
             // In view mode, parse variables to replace with actual values
             $content = VariablesParser::parse($content);
-            $content = $this->convertQuillClassesToTailwind($content);
+            $content = $this->convertQuillClassesToTailwind(QuillLists::toSemantic($content));
 
             return $proseDiv.'
                 '.$content.'
