@@ -224,6 +224,11 @@ abstract class Block extends Component
 
     public $borderLeftWidth = null;
 
+    /** The sides where the words start and end: right and left in Arabic, left and right in English. */
+    public $borderStartWidth = null;
+
+    public $borderEndWidth = null;
+
     public $borderColor = null;
 
     public $borderTopColor = null;
@@ -233,6 +238,10 @@ abstract class Block extends Component
     public $borderBottomColor = null;
 
     public $borderLeftColor = null;
+
+    public $borderStartColor = null;
+
+    public $borderEndColor = null;
 
     public $borderRadius = null;
 
@@ -572,6 +581,10 @@ abstract class Block extends Component
                 ->setGroup('border_width', __('Border Width'), 4, 'heroicon-o-square-3-stack-3d'),
             (new SelectProperty('borderLeftWidth', __('Left'), $borderWidths, defaultValue: $this->borderLeftWidth))
                 ->setGroup('border_width', __('Border Width'), 4, 'heroicon-o-square-3-stack-3d'),
+            (new SelectProperty('borderStartWidth', __('Start side'), $borderWidths, defaultValue: $this->borderStartWidth))
+                ->setGroup('border_width', __('Border Width'), 4, 'heroicon-o-square-3-stack-3d'),
+            (new SelectProperty('borderEndWidth', __('End side'), $borderWidths, defaultValue: $this->borderEndWidth))
+                ->setGroup('border_width', __('Border Width'), 4, 'heroicon-o-square-3-stack-3d'),
             (new SelectProperty('borderWidth', __('All'), $borderWidths, defaultValue: $this->borderWidth))
                 ->setGroup('border_width', __('Border Width'), 4, 'heroicon-o-square-3-stack-3d'),
 
@@ -583,6 +596,10 @@ abstract class Block extends Component
             (new ColorProperty('borderBottomColor', __('Bottom'), defaultValue: $this->borderBottomColor))
                 ->setGroup('border_color', __('Border Color'), 4, 'heroicon-o-swatch'),
             (new ColorProperty('borderLeftColor', __('Left'), defaultValue: $this->borderLeftColor))
+                ->setGroup('border_color', __('Border Color'), 4, 'heroicon-o-swatch'),
+            (new ColorProperty('borderStartColor', __('Start side'), defaultValue: $this->borderStartColor))
+                ->setGroup('border_color', __('Border Color'), 4, 'heroicon-o-swatch'),
+            (new ColorProperty('borderEndColor', __('End side'), defaultValue: $this->borderEndColor))
                 ->setGroup('border_color', __('Border Color'), 4, 'heroicon-o-swatch'),
             (new ColorProperty('borderColor', __('All'), defaultValue: $this->borderColor))
                 ->setGroup('border_color', __('Border Color'), 4, 'heroicon-o-swatch'),

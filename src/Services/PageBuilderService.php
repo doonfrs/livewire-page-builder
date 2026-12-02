@@ -1066,6 +1066,13 @@ class PageBuilderService
             if ($borderLeftWidth) {
                 $classes[] = $this->convertBorderDirection($borderLeftWidth, 'l');
             }
+            // The sides the words start and end at, which swap in right-to-left languages.
+            if ($properties['borderStartWidth'] ?? null) {
+                $classes[] = $this->convertBorderDirection($properties['borderStartWidth'], 's');
+            }
+            if ($properties['borderEndWidth'] ?? null) {
+                $classes[] = $this->convertBorderDirection($properties['borderEndWidth'], 'e');
+            }
         }
 
         // Add border color classes (only for Tailwind color names, not hex or rgba)
@@ -1084,6 +1091,12 @@ class PageBuilderService
             }
             if ($borderLeftColor && ! str_starts_with($borderLeftColor, '#') && ! str_starts_with($borderLeftColor, 'rgb')) {
                 $classes[] = "border-l-$borderLeftColor";
+            }
+            foreach (['s' => 'borderStartColor', 'e' => 'borderEndColor'] as $side => $name) {
+                $color = $properties[$name] ?? null;
+                if ($color && ! str_starts_with($color, '#') && ! str_starts_with($color, 'rgb')) {
+                    $classes[] = "border-{$side}-{$color}";
+                }
             }
         }
 
@@ -1139,6 +1152,12 @@ class PageBuilderService
             }
             if ($borderLeftColor && (str_starts_with($borderLeftColor, '#') || str_starts_with($borderLeftColor, 'rgb'))) {
                 $styles[] = "border-left-color: $borderLeftColor";
+            }
+            foreach (['start' => 'borderStartColor', 'end' => 'borderEndColor'] as $side => $name) {
+                $color = $properties[$name] ?? null;
+                if ($color && (str_starts_with($color, '#') || str_starts_with($color, 'rgb'))) {
+                    $styles[] = "border-inline-{$side}-color: $color";
+                }
             }
         }
 

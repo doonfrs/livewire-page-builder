@@ -19,3 +19,5 @@
 <div class="rounded-br-[10px] rounded-br-[14px] rounded-br-[18px] rounded-br-[20px] rounded-br-[22px] rounded-br-[26px] rounded-br-[28px] rounded-br-[30px] rounded-br-[32px] rounded-br-[36px] rounded-br-[40px] rounded-br-[48px] rounded-br-full"></div>
 {{-- Share widths themes use beside the fractions. --}}
 <div class="w-[26%] @3xl:w-[26%] @7xl:w-[26%] w-[74%] @3xl:w-[74%] @7xl:w-[74%]"></div>
+{{-- Borders on the sides the words start and end at (Block borderStartWidth / borderEndWidth). --}}
+<div class="border-s border-s-0 border-s-2 border-s-4 border-s-8 border-e border-e-0 border-e-2 border-e-4 border-e-8"></div>

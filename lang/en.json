@@ -492,5 +492,7 @@
     "Width on computers": "Width on computers",
     "How fast the width grows with the screen": "How fast the width grows with the screen",
     "Position of a sized picture": "Position of a sized picture",
-    "Grow to fill the line, never shrink": "Grow to fill the line, never shrink"
+    "Grow to fill the line, never shrink": "Grow to fill the line, never shrink",
+    "Start side": "Start side",
+    "End side": "End side"
 }

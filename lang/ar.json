@@ -508,5 +508,7 @@
     "Width on computers": "العرض على الحواسيب",
     "How fast the width grows with the screen": "سرعة نمو العرض مع الشاشة",
     "Position of a sized picture": "موضع الصورة ذات المقاس",
-    "Grow to fill the line, never shrink": "يتمدد ليملأ السطر ولا ينكمش"
+    "Grow to fill the line, never shrink": "يتمدد ليملأ السطر ولا ينكمش",
+    "Start side": "جهة البداية",
+    "End side": "جهة النهاية"
 }
