@@ -216,6 +216,9 @@ abstract class Block extends Component
     // Border properties
     public $borderWidth = null;
 
+    /** '' (solid) | dashed | dotted. */
+    public $borderStyle = '';
+
     public $borderTopWidth = null;
 
     public $borderRightWidth = null;
@@ -544,6 +547,7 @@ abstract class Block extends Component
                 'top-right' => __('Top Right'),
                 'bottom-left' => __('Bottom Left'),
                 'bottom-right' => __('Bottom Right'),
+                '50% 80%' => __('Lower middle'),
             ], defaultValue: $this->backgroundPosition))
                 ->setGroup('backgroundImageOptions', __('Background Image Options'), 2, 'heroicon-o-photo'),
             (new SelectProperty('backgroundSize', __('Size'), [
@@ -586,6 +590,8 @@ abstract class Block extends Component
             (new SelectProperty('borderEndWidth', __('End side'), $borderWidths, defaultValue: $this->borderEndWidth))
                 ->setGroup('border_width', __('Border Width'), 4, 'heroicon-o-square-3-stack-3d'),
             (new SelectProperty('borderWidth', __('All'), $borderWidths, defaultValue: $this->borderWidth))
+                ->setGroup('border_width', __('Border Width'), 4, 'heroicon-o-square-3-stack-3d'),
+            (new SelectProperty('borderStyle', __('Line style'), ['' => __('Solid'), 'dashed' => __('Dashed'), 'dotted' => __('Dotted')], defaultValue: $this->borderStyle))
                 ->setGroup('border_width', __('Border Width'), 4, 'heroicon-o-square-3-stack-3d'),
 
             // Border Color - All sides or individual
@@ -701,13 +707,13 @@ abstract class Block extends Component
                 'sticky' => __('Sticky'),
             ], defaultValue: $this->position))
                 ->setGroup('layout', __('Layout'), 3, 'heroicon-o-rectangle-group'),
-            (new TextProperty('insetTop', __('Offset from the top (px)'), defaultValue: $this->insetTop))
+            (new TextProperty('insetTop', __('Offset from the top (px or %)'), defaultValue: $this->insetTop))
                 ->setGroup('layout', __('Layout'), 3, 'heroicon-o-rectangle-group'),
-            (new TextProperty('insetBottom', __('Offset from the bottom (px)'), defaultValue: $this->insetBottom))
+            (new TextProperty('insetBottom', __('Offset from the bottom (px or %)'), defaultValue: $this->insetBottom))
                 ->setGroup('layout', __('Layout'), 3, 'heroicon-o-rectangle-group'),
-            (new TextProperty('insetStart', __('Offset from the start side (px)'), defaultValue: $this->insetStart))
+            (new TextProperty('insetStart', __('Offset from the start side (px or %)'), defaultValue: $this->insetStart))
                 ->setGroup('layout', __('Layout'), 3, 'heroicon-o-rectangle-group'),
-            (new TextProperty('insetEnd', __('Offset from the end side (px)'), defaultValue: $this->insetEnd))
+            (new TextProperty('insetEnd', __('Offset from the end side (px or %)'), defaultValue: $this->insetEnd))
                 ->setGroup('layout', __('Layout'), 3, 'heroicon-o-rectangle-group'),
             (new CheckboxProperty('clipContent', __('Hide what spills out'), defaultValue: $this->clipContent))
                 ->setGroup('layout', __('Layout'), 3, 'heroicon-o-rectangle-group'),

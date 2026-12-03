@@ -37,7 +37,8 @@ class RichTextWordsOnlyTest extends TestCase
 
         $script = $this->setupScript($html);
         $this->assertStringContainsString('const wordsOnly = true;', $script);
-        $this->assertStringContainsString("formats: ['bold', 'italic', 'underline', 'strike', 'color', 'link']", $script);
+        $this->assertStringContainsString("formats: ['bold', 'italic', 'underline', 'strike', 'color', 'background', 'link', 'size']", $script);
+        $this->assertStringContainsString("[{ 'size': ['small', false, 'large', 'huge'] }]", $script);
     }
 
     #[Test]

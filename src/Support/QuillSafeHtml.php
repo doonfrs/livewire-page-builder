@@ -24,8 +24,8 @@ class QuillSafeHtml
     /** The only inline styles Quill keeps: its colour and background formats. */
     public const STYLES = ['color', 'background', 'background-color'];
 
-    /** Quill writes alignment as a class. */
-    public const CLASS_PREFIXES = ['ql-align-'];
+    /** Quill writes alignment and its size menu (small, large, huge) as classes. */
+    public const CLASS_PREFIXES = ['ql-align-', 'ql-size-'];
 
     /**
      * Attributes allowed on one tag besides `style` and `class`. Quill 2 writes lists as

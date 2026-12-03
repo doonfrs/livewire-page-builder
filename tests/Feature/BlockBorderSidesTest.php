@@ -26,4 +26,13 @@ class BlockBorderSidesTest extends TestCase
         $this->assertSame(['border'], $service->getBorderCssClassesFromProperties(['borderWidth' => 'border', 'borderStartWidth' => 'border-2']));
         $this->assertSame([], $service->getBorderCssClassesFromProperties([]));
     }
+
+    #[Test]
+    public function a_border_can_be_dashed_or_dotted(): void
+    {
+        $service = app(PageBuilderService::class);
+
+        $this->assertSame(['border-t-2', 'border-dashed'], $service->getBorderCssClassesFromProperties(['borderTopWidth' => 'border-2', 'borderStyle' => 'dashed']));
+        $this->assertSame(['border'], $service->getBorderCssClassesFromProperties(['borderWidth' => 'border', 'borderStyle' => 'wavy']));
+    }
 }

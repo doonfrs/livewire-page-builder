@@ -416,6 +416,11 @@ class RowBlock extends Block
         }
 
         $rowCssClasses = app(PageBuilderService::class)->getRowCssClassesFromProperties($properties);
+        // Filling its cell, the row's blocks take all the height the row is given (so they can
+        // sit at its foot or in its middle).
+        if ($this->isNested && $this->unwrapped && ! empty($properties['fillHeight'])) {
+            $rowCssClasses .= ' flex-1';
+        }
         $dataAttributes = app(PageBuilderService::class)->getDataAttributesFromProperties($properties);
 
         if ($this->editMode) {
@@ -610,8 +615,17 @@ class RowBlock extends Block
             if (! empty($this->properties['blockWhenNested'])) {
                 $classString = preg_replace('/(^|\s)inline-block(?=\s|$)/', '$1block', $classString, 1);
             }
-            if (! empty($this->properties['fillHeight'])) {
+            // Filling its cell: at least as tall as the cell, which still lets a row that
+            // stretches its cells stretch this one (a height of 100% would not), drawn as a
+            // column so its blocks can take that height.
+            // A row with a smallest height of its own keeps it (min-h-full would replace it).
+            // Inside a wrapper (the editor's) the wrapper is the cell's item and a full height
+            // fills it, as it always did.
+            if (! empty($this->properties['fillHeight']) && ! $this->unwrapped) {
                 $classString .= ' h-full';
+            } elseif (! empty($this->properties['fillHeight'])) {
+                $ownMinimum = ! empty($this->properties['mobileMinHeight']) || ! empty($this->properties['tabletMinHeight']) || ! empty($this->properties['desktopMinHeight']);
+                $classString = trim((string) preg_replace('/(^|\s)(?:inline-block|block)(?=\s|$)/', '$1', $classString)).($ownMinimum ? '' : ' min-h-full').' flex flex-col';
             }
         } else {
             // For top-level RowBlocks, include all properties including width
@@ -738,8 +752,8 @@ class RowBlock extends Block
 
     public function getPageBuilderProperties(): array
     {
-        // Tailwind's 4px steps, with the half steps between them (0 to 40px).
-        $steps = ['0', '0.5', '1', '1.5', '2', '2.5', '3', '3.5', '4', '4.5', '5', '6', '7', '8', '9', '10'];
+        // Tailwind's 4px steps, with the half steps between them (0 to 40px), then wider ones up to 80px.
+        $steps = ['0', '0.5', '1', '1.5', '2', '2.5', '3', '3.5', '4', '4.5', '5', '6', '7', '8', '9', '10', '11', '12', '14', '16', '18', '20', '24'];
         $gapOptions = array_combine($steps, $steps);
 
         $columnOptions = array_combine(

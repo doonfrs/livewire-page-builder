@@ -93,6 +93,11 @@ class GridRowAndBoxOnceTest extends TestCase
         $this->assertStringNotContainsString('bottom', $styles);
         $this->assertStringNotContainsString('inset-inline-start', $styles, 'not a number: no offset');
         $this->assertSame('', (string) $service->getInlineStylesFromProperties([]));
+
+        $shares = $service->getInlineStylesFromProperties(['position' => 'absolute', 'insetTop' => '26%', 'insetEnd' => '2.5%', 'insetStart' => '10%; color: red']);
+        $this->assertStringContainsString('top: 26%', $shares);
+        $this->assertStringContainsString('inset-inline-end: 2.5%', $shares);
+        $this->assertStringNotContainsString('color', $shares);
     }
 
     #[Test]

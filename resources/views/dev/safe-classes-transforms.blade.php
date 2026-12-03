@@ -4,6 +4,13 @@
 
     <!-- Rotate classes (arbitrary values 0-360 degrees) -->
     <div class="rotate-[0deg] -rotate-[0deg] @3xl:rotate-[0deg] @3xl:-rotate-[0deg] @7xl:rotate-[0deg] @7xl:-rotate-[0deg]"></div>
+    <div class="rotate-[1.5deg] -rotate-[1.5deg] @3xl:rotate-[1.5deg] @3xl:-rotate-[1.5deg] @7xl:rotate-[1.5deg] @7xl:-rotate-[1.5deg]"></div>
+    <div class="rotate-[2.5deg] -rotate-[2.5deg] @3xl:rotate-[2.5deg] @3xl:-rotate-[2.5deg] @7xl:rotate-[2.5deg] @7xl:-rotate-[2.5deg]"></div>
+    <div class="rotate-[3.5deg] -rotate-[3.5deg] @3xl:rotate-[3.5deg] @3xl:-rotate-[3.5deg] @7xl:rotate-[3.5deg] @7xl:-rotate-[3.5deg]"></div>
+    <div class="rotate-[4.5deg] -rotate-[4.5deg] @3xl:rotate-[4.5deg] @3xl:-rotate-[4.5deg] @7xl:rotate-[4.5deg] @7xl:-rotate-[4.5deg]"></div>
+    <div class="rotate-[5.5deg] -rotate-[5.5deg] @3xl:rotate-[5.5deg] @3xl:-rotate-[5.5deg] @7xl:rotate-[5.5deg] @7xl:-rotate-[5.5deg]"></div>
+    <div class="rotate-[6.5deg] -rotate-[6.5deg] @3xl:rotate-[6.5deg] @3xl:-rotate-[6.5deg] @7xl:rotate-[6.5deg] @7xl:-rotate-[6.5deg]"></div>
+    <div class="rotate-[7.5deg] -rotate-[7.5deg] @3xl:rotate-[7.5deg] @3xl:-rotate-[7.5deg] @7xl:rotate-[7.5deg] @7xl:-rotate-[7.5deg]"></div>
     <div class="rotate-[1deg] -rotate-[1deg] @3xl:rotate-[1deg] @3xl:-rotate-[1deg] @7xl:rotate-[1deg] @7xl:-rotate-[1deg]"></div>
     <div class="rotate-[2deg] -rotate-[2deg] @3xl:rotate-[2deg] @3xl:-rotate-[2deg] @7xl:rotate-[2deg] @7xl:-rotate-[2deg]"></div>
     <div class="rotate-[3deg] -rotate-[3deg] @3xl:rotate-[3deg] @3xl:-rotate-[3deg] @7xl:rotate-[3deg] @7xl:-rotate-[3deg]"></div>

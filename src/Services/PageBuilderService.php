@@ -764,12 +764,14 @@ class PageBuilderService
             $styles = array_merge($styles, $boxShadowStyles);
         }
 
-        // Offsets of a block placed freely (Block::$insetTop...): px, start and end swap
-        // in a right-to-left page.
+        // Offsets of a block placed freely (Block::$insetTop...): px, or a share of the row
+        // ("26%"); start and end swap in a right-to-left page.
         foreach (['insetTop' => 'top', 'insetBottom' => 'bottom', 'insetStart' => 'inset-inline-start', 'insetEnd' => 'inset-inline-end'] as $name => $css) {
             $value = trim((string) ($properties[$name] ?? ''));
             if ($value !== '' && is_numeric($value)) {
                 $styles[] = $css.': '.((float) $value + 0).'px';
+            } elseif (preg_match('/^-?\d{1,3}(\.\d{1,2})?%$/', $value)) {
+                $styles[] = $css.': '.$value;
             }
         }
 
@@ -1073,6 +1075,11 @@ class PageBuilderService
             if ($properties['borderEndWidth'] ?? null) {
                 $classes[] = $this->convertBorderDirection($properties['borderEndWidth'], 'e');
             }
+        }
+
+        // A dashed or dotted line instead of a solid one.
+        if (in_array($properties['borderStyle'] ?? null, ['dashed', 'dotted'], true)) {
+            $classes[] = 'border-'.$properties['borderStyle'];
         }
 
         // Add border color classes (only for Tailwind color names, not hex or rgba)

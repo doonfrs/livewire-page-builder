@@ -25,6 +25,7 @@ class QuillSafeHtmlTest extends TestCase
             'b and i map to strong and em' => ['<p><b>Bold</b> <i>it</i></p>'],
             'variables' => ['<p>{app_name} &copy; {year}</p>'],
             'Arabic' => ['<p class="ql-align-right">مرحبا <strong>بك</strong></p>'],
+            'the size menu' => ['<p>خصم <span class="ql-size-huge">20%</span> <span class="ql-size-small">only</span></p>'],
         ];
     }
 

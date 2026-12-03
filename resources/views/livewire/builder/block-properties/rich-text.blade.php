@@ -274,11 +274,12 @@
             const wordsOnly = @js((bool) $wordsOnly);
             this.quill = new Quill('#rich-text-editor-{{ $propertyName }}', wordsOnly ? {
                 theme: 'snow',
-                formats: ['bold', 'italic', 'underline', 'strike', 'color', 'link'],
+                formats: ['bold', 'italic', 'underline', 'strike', 'color', 'background', 'link', 'size'],
                 modules: {
                     toolbar: [
+                        [{ 'size': ['small', false, 'large', 'huge'] }],
                         ['bold', 'italic', 'underline', 'strike'],
-                        [{ 'color': [] }],
+                        [{ 'color': [] }, { 'background': [] }],
                         ['link'],
                         ['clean']
                     ]

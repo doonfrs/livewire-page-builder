@@ -14,6 +14,9 @@ class ImageBlock extends Block
 {
     public $image = null;
 
+    /** A picture of its own for right-to-left languages (artwork with words in it); empty: the same picture. */
+    public $imageRtl = null;
+
     public $alt = null;
 
     public $link = null;
@@ -34,6 +37,9 @@ class ImageBlock extends Block
 
     /** px from MIN_HEIGHTS: never shorter than this (the picture is cropped to fit). */
     public $minHeight = '';
+
+    /** Fill the cell it sits in, top to bottom (a picture beside a taller card in a row that stretches its cells). */
+    public $fillCell = false;
 
     /** Where the crop keeps the picture, 0 to 100 (%) across and down; '' is the middle. */
     public $focusX = '';
@@ -83,17 +89,22 @@ class ImageBlock extends Block
     /** Where a picture sized by height or width sits in its cell: '' the middle, 'start', 'end'. */
     public $sizedAlign = '';
 
-    public const WIDTHS = ['60', '72', '84', '96', '100', '110', '120', '130', '140', '150', '160', '170', '180', '200', '220', '240', '260', '280', '300', '320', '360', '400'];
+    /** A sized picture never wider than this share of its cell (MAX_SHARES); empty: the whole cell. */
+    public $maxShare = '';
 
-    public const WIDTH_FLUIDS = ['6', '8', '10', '11', '12', '14', '15', '16', '18', '20', '24'];
+    public const MAX_SHARES = ['40%', '50%', '60%', '62%', '65%', '70%', '75%', '80%', '85%', '90%'];
+
+    public const WIDTHS = ['60', '64', '72', '84', '96', '100', '110', '120', '130', '140', '150', '160', '170', '180', '190', '200', '220', '240', '260', '280', '300', '320', '360', '400'];
+
+    public const WIDTH_FLUIDS = ['6', '8', '9', '10', '11', '12', '13', '14', '15', '16', '18', '20', '24'];
 
     public const SHADOW_OFFSETS = ['2', '3', '4', '6', '8', '10', '12', '14', '16', '18', '20', '24', '28', '32'];
 
     public const SHADOW_BLURS = ['4', '6', '8', '10', '12', '14', '16', '18', '20', '24', '28', '32', '40'];
 
-    public const OUTLINE_WIDTHS = ['1', '2', '3'];
+    public const OUTLINE_WIDTHS = ['1', '2', '3', '6', '8'];
 
-    public const OUTLINE_OFFSETS = ['0', '2', '3', '4', '5', '6', '8', '10', '12', '16'];
+    public const OUTLINE_OFFSETS = ['-8', '-6', '-2', '-1', '0', '2', '3', '4', '5', '6', '8', '10', '12', '16'];
 
     public const HEIGHTS = ['80', '100', '120', '130', '140', '150', '160', '180', '200', '210', '220', '240', '260', '280', '300', '320', '360', '400'];
 
@@ -129,6 +140,7 @@ class ImageBlock extends Block
     {
         return [
             ImageProperty::make(name: 'image', label: __('Image')),
+            ImageProperty::make(name: 'imageRtl', label: __('Picture for right-to-left languages')),
             TextProperty::make(name: 'alt', label: __('Alt Text'), defaultValue: $this->alt),
             TextProperty::make(name: 'link', label: __('Link URL'), defaultValue: $this->link),
             new CheckboxProperty('openInNewTab', __('Open in New Tab'), false),
@@ -149,6 +161,7 @@ class ImageBlock extends Block
             ),
             new SelectProperty('aspectRatio', __('Picture shape'), ['' => __("The picture's own")] + $this->options(self::SHAPES, fn ($shape) => str_replace('/', ' : ', $shape)), $this->aspectRatio),
             new SelectProperty('maxWidth', __('Largest width'), ['' => __('The whole cell')] + $this->options(self::MAX_WIDTHS, fn ($px) => $px.' px'), $this->maxWidth),
+            new CheckboxProperty('fillCell', __('Fill the height of its cell'), defaultValue: $this->fillCell),
             new SelectProperty('minHeight', __('Smallest height'), ['' => __('None')] + $this->options(self::MIN_HEIGHTS, fn ($px) => $px.' px'), $this->minHeight),
             new SelectProperty('focusX', __('Keep in view across'), ['' => __('Middle')] + $this->options(self::FOCUS, fn ($pct) => $pct.'%'), $this->focusX),
             new SelectProperty('focusY', __('Keep in view down'), ['' => __('Middle')] + $this->options(self::FOCUS, fn ($pct) => $pct.'%'), $this->focusY),
@@ -166,6 +179,7 @@ class ImageBlock extends Block
             new SelectProperty('widthMobile', __('Width on phones'), ['' => __('As wide as the cell')] + $this->options(self::WIDTHS, fn ($px) => $px.' px'), $this->widthMobile),
             new SelectProperty('widthDesktop', __('Width on computers'), ['' => __('Same as on phones')] + $this->options(self::WIDTHS, fn ($px) => $px.' px'), $this->widthDesktop),
             new SelectProperty('widthFluid', __('How fast the width grows with the screen'), ['' => __('Default')] + $this->options(self::WIDTH_FLUIDS, fn ($vw) => $vw.'vw'), $this->widthFluid),
+            new SelectProperty('maxShare', __('A sized picture never wider than'), ['' => __('The whole cell')] + array_combine(self::MAX_SHARES, array_map(fn (string $share) => __(':share of the cell', ['share' => $share]), self::MAX_SHARES)), $this->maxShare),
             new SelectProperty('sizedAlign', __('Position of a sized picture'), ['' => __('Center'), 'start' => __('Start'), 'end' => __('End')], $this->sizedAlign),
         ];
     }
@@ -195,6 +209,9 @@ class ImageBlock extends Block
         }
         if (in_array((string) $this->minHeight, self::MIN_HEIGHTS, true)) {
             $style[] = "min-height: {$this->minHeight}px";
+        }
+        if ($this->fillCell) {
+            $style[] = 'height: 100%';
         }
         if (in_array((string) $this->maxWidth, self::MAX_WIDTHS, true)) {
             $style[] = "max-width: {$this->maxWidth}px";
@@ -233,7 +250,7 @@ class ImageBlock extends Block
             $wide = $this->listed($this->widthDesktop, self::WIDTHS) ?? $narrow;
             $fluid = $this->listed($this->widthFluid, self::WIDTH_FLUIDS);
             $style[] = 'width: '.($wide === $narrow || $fluid === null ? "{$narrow}px" : "clamp({$narrow}px, {$fluid}vw, {$wide}px)");
-            $style[] = 'max-width: 100%';
+            $style[] = 'max-width: '.($this->listed($this->maxShare, self::MAX_SHARES) ?? '100%');
         }
         if ($low !== null || $narrow !== null) {
             $style[] = match ($this->sizedAlign) {
@@ -285,14 +302,15 @@ class ImageBlock extends Block
                 .'</div>';
         }
 
-        $src = e($this->image);
+        $rtlPicture = trim((string) $this->imageRtl);
+        $src = e($rtlPicture !== '' && in_array(app()->getLocale(), self::RTL_LOCALES, true) ? $rtlPicture : $this->image);
         $alt = e((string) $this->alt);
         $imgHtml = '<img src="'.$src.'" alt="'.$alt.'" class="w-full h-auto '.$objectFitClass.'"'.$pictureStyle.' />';
 
         if (! empty($this->link)) {
             $href = e($this->link);
             $target = $this->openInNewTab ? ' target="_blank" rel="noopener noreferrer"' : '';
-            $imgHtml = '<a href="'.$href.'"'.$target.'>'.$imgHtml.'</a>';
+            $imgHtml = '<a href="'.$href.'"'.$target.($this->fillCell ? ' class="block h-full"' : '').'>'.$imgHtml.'</a>';
         }
 
         $captionHtml = '';
@@ -300,6 +318,6 @@ class ImageBlock extends Block
             $captionHtml = '<figcaption class="mt-2 text-sm text-center text-base-content/70">'.e($this->caption).'</figcaption>';
         }
 
-        return '<figure class="w-full">'.$imgHtml.$captionHtml.'</figure>';
+        return '<figure class="w-full'.($this->fillCell ? ' h-full' : '').'">'.$imgHtml.$captionHtml.'</figure>';
     }
 }
