@@ -68,8 +68,9 @@ public function getPageBuilderLiveEditProperties(): array
 Names that do not resolve to a property are dropped rather than raising an error, so renaming a
 property degrades to "that field disappears from the sheet" instead of breaking every page.
 
-Property groups work the same way as in the builder: call `setGroup()` and the sheet renders the
-same collapsible sections.
+Tabs and sections work the same way as in the builder: the sheet shows the same Content, Style and
+Advanced tabs (only those its fields fill, and no tab bar for one). Inside a tab every section is
+open under a plain heading; nothing folds, since the sheet holds only a few fields.
 
 ### What can be written
 

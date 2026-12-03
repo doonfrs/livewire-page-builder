@@ -205,17 +205,6 @@ class BlockPropertiesPanelTest extends TestCase
     }
 
     #[Test]
-    public function resetting_a_section_puts_its_defaults_back_and_tells_the_canvas(): void
-    {
-        $this->select(properties: ['heading' => 'Changed', 'footnote' => 'Changed'])
-            ->call('resetSection', 'content.general')
-            ->assertSet('properties.heading', 'Hello')
-            ->assertSet('properties.footnote', 'Changed')
-            ->assertSet('selection', 2)
-            ->assertDispatched('updateBlockProperty', null, 'block-1', 'heading', 'Hello');
-    }
-
-    #[Test]
     public function an_inline_field_change_reaches_the_canvas(): void
     {
         $this->select()

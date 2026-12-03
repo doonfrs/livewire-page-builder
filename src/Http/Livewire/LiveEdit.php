@@ -11,7 +11,7 @@ use Trinavo\LivewirePageBuilder\Models\BuilderPage;
 use Trinavo\LivewirePageBuilder\Services\PageBuilderService;
 use Trinavo\LivewirePageBuilder\Services\PageBuilderUIService;
 use Trinavo\LivewirePageBuilder\Support\ColorPalette;
-use Trinavo\LivewirePageBuilder\Support\Concerns\OrganizesBlockProperties;
+use Trinavo\LivewirePageBuilder\Support\Concerns\DrawsPropertySections;
 use Trinavo\LivewirePageBuilder\Support\Properties\BlockProperty;
 
 /**
@@ -24,7 +24,7 @@ use Trinavo\LivewirePageBuilder\Support\Properties\BlockProperty;
  */
 class LiveEdit extends Component
 {
-    use OrganizesBlockProperties;
+    use DrawsPropertySections;
     use WithFileUploads;
 
     /**
@@ -83,11 +83,16 @@ class LiveEdit extends Component
     public array $previewableKeys = [];
 
     /**
-     * BlockProperty::toArray() schemas for the live editable properties.
+     * Bumped on every open and section reset: the sheet's body is keyed by it, so it is
+     * drawn afresh rather than morphed out of the last block's.
      */
-    public array $blockProperties = [];
+    public int $selection = 0;
 
-    public array $propertyGroups = [];
+    /**
+     * The live editable fields' schemas, rebuilt from the block on each request rather
+     * than carried in the snapshot: every keystroke used to ship them back and forth.
+     */
+    protected ?array $schemaMemo = null;
 
     /**
      * Does anything on this sheet ask for more than the default height?
@@ -103,31 +108,37 @@ class LiveEdit extends Component
 
     public function render()
     {
+        $tabs = ($this->open && ! $this->error && $this->alias) ? $this->sectionTabs() : [];
+
         return view('page-builder::livewire.live-edit', [
-            'visibleGroups' => $this->visibleGroups(),
+            'tabs' => $tabs,
+            'state' => $this->sectionState($tabs, (string) $this->alias),
             'previewThemeAttributes' => app(PageBuilderUIService::class)->getPreviewThemeAttributes(),
             'palette' => ColorPalette::palette(),
         ]);
     }
 
-    /**
-     * The groups as drawn: fields whose visibleWhen/hiddenWhen fail for the values being
-     * edited are left out, and a group left with nothing is dropped. Re-worked on every
-     * render, so a change that reveals a field shows it straight away.
-     */
-    protected function visibleGroups(): array
+    protected function sectionSchemas(): array
     {
-        $groups = [];
-
-        foreach ($this->propertyGroups as $name => $group) {
-            $visible = $this->visibleProperties($group['properties'], $this->properties);
-
-            if ($visible !== []) {
-                $groups[$name] = ['properties' => $visible, 'layout' => $this->sectionLayoutClass((int) ($group['columns'] ?? 1))] + $group;
-            }
+        if ($this->schemaMemo !== null) {
+            return $this->schemaMemo;
         }
 
-        return $groups;
+        $block = $this->alias ? app(PageBuilderService::class)->makeBlockForAlias($this->alias) : null;
+
+        return $this->schemaMemo = $block
+            ? array_map(fn (BlockProperty $property) => $property->toArray(), $block->resolveLiveEditProperties())
+            : [];
+    }
+
+    protected function sectionValues(): array
+    {
+        return $this->properties;
+    }
+
+    protected function fieldKeyPrefix(): string
+    {
+        return $this->fieldKey().'-'.$this->selection;
     }
 
     /**
@@ -136,7 +147,9 @@ class LiveEdit extends Component
     #[On('pb-live-edit')]
     public function openBlock(array $ctx): void
     {
-        $this->reset(['context', 'alias', 'blockLabel', 'writableKeys', 'properties', 'originalProperties', 'previewableKeys', 'blockProperties', 'propertyGroups', 'needsRoom', 'saved', 'error']);
+        $this->reset(['context', 'alias', 'blockLabel', 'writableKeys', 'properties', 'originalProperties', 'previewableKeys', 'needsRoom', 'saved', 'error']);
+        $this->schemaMemo = null;
+        $this->selection++;
 
         $context = $this->normalizeContext($ctx);
 
@@ -166,11 +179,6 @@ class LiveEdit extends Component
 
         $liveProperties = $block->resolveLiveEditProperties();
 
-        $this->blockProperties = array_map(
-            fn (BlockProperty $property) => $property->toArray(),
-            $liveProperties
-        );
-
         // One field that cannot work in the short sheet is enough to open it tall.
         $this->needsRoom = array_reduce(
             $liveProperties,
@@ -196,7 +204,6 @@ class LiveEdit extends Component
             fn (string $key) => property_exists($block, $key)
         ));
 
-        $this->propertyGroups = $this->organizeProperties($this->blockProperties);
         $this->open = true;
     }
 
@@ -221,6 +228,12 @@ class LiveEdit extends Component
         $this->saved = false;
 
         $this->pushPreview([$propertyName => $this->properties[$propertyName]]);
+
+        // The field already shows its value and the sheet's script decides what else to
+        // show, so nothing is drawn again; it is only told the value, for a widget whose
+        // change it could not see.
+        $this->dispatch('pb-sheet-value', name: $propertyName, value: $this->properties[$propertyName]);
+        $this->skipRender();
     }
 
     /**

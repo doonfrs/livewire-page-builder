@@ -69,19 +69,18 @@ class LiveEditCoreBlocksTest extends TestCase
     }
 
     /** @test */
-    public function opening_rich_text_puts_the_editor_first_then_the_style_groups(): void
+    public function opening_rich_text_puts_the_editor_on_content_and_its_style_on_style(): void
     {
         $component = Livewire::test(LiveEdit::class)
             ->call('openBlock', $this->context(['row-1', 'block-rich']));
 
         // 'general' is the ungrouped bucket OrganizesBlockProperties forces to the front,
         // and 'content' is the only thing in it.
-        $this->assertSame(['general', 'text', 'color', 'font'], array_keys($component->get('propertyGroups')));
-
-        $this->assertSame(
-            ['content'],
-            array_column($component->get('propertyGroups')['general']['properties'], 'name')
-        );
+        $tabs = $component->viewData('tabs');
+        $this->assertSame(['content', 'style'], array_keys($tabs));
+        $this->assertSame(['content'], array_column($tabs['content']['sections']['general']['properties'], 'name'));
+        $this->assertSame(['text', 'color', 'font'], array_keys($tabs['style']['sections']));
+        $component->assertSeeHtml('data-pb-tab="content"')->assertSeeHtml('data-pb-tab="style"');
     }
 
     /** @test */

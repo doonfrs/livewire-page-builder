@@ -136,7 +136,8 @@ class LiveEditSaveTest extends TestCase
         $this->assertArrayNotHasKey('desktopWidth', $properties);
 
         // Only the block's own settings group, none of the shared style groups.
-        $this->assertSame(['general'], array_keys($component->get('propertyGroups')));
+        $this->assertSame(['content'], array_keys($component->viewData('tabs')));
+        $this->assertSame(['general'], array_keys($component->viewData('tabs')['content']['sections']));
     }
 
     /** @test */

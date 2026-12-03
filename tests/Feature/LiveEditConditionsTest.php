@@ -52,13 +52,85 @@ class LiveEditConditionsTest extends TestCase
     }
 
     #[Test]
-    public function a_field_shows_once_its_condition_passes(): void
+    public function a_field_carries_its_condition_to_the_browser(): void
     {
-        Livewire::test(LiveEdit::class)
+        $component = Livewire::test(LiveEdit::class)
             ->call('openBlock', ['page' => 'home', 'theme' => $this->theme->id, 'path' => ['row-1', 'block-1']])
             ->assertSee('Mode')
-            ->assertDontSee('Fancy note')
+            ->assertSee('Fancy note')
+            ->assertSeeHtml('x-show="passes(');
+
+        $state = $component->viewData('state');
+        $fancyNote = collect($state['fields']['content.look'])->firstWhere('p', ['fancyNote']);
+        $this->assertSame('mode', $fancyNote['c'][0]['property']);
+        $this->assertSame('plain', $state['values']->mode);
+    }
+
+    /*
+     * Each edit redrew the whole sheet, every field and editor, on the storefront where
+     * most edits happen. A change is kept and echoed to the browser instead.
+     */
+    #[Test]
+    public function a_change_is_kept_without_drawing_the_sheet_again(): void
+    {
+        $component = Livewire::test(LiveEdit::class)
+            ->call('openBlock', ['page' => 'home', 'theme' => $this->theme->id, 'path' => ['row-1', 'block-1']])
             ->call('updateBlockProperty', null, null, 'mode', 'fancy')
-            ->assertSee('Fancy note');
+            ->assertSet('properties.mode', 'fancy')
+            ->assertDispatched('pb-sheet-value', name: 'mode', value: 'fancy');
+
+        $this->assertArrayNotHasKey('html', $component->effects);
+    }
+
+    /*
+     * The sheet has the panel's tabs; inside a tab every section is open, under a plain
+     * heading, with nothing to fold.
+     */
+    #[Test]
+    public function the_sheet_has_tabs_and_open_sections(): void
+    {
+        $html = Livewire::test(LiveEdit::class)
+            ->call('openBlock', ['page' => 'home', 'theme' => $this->theme->id, 'path' => ['row-1', 'block-1']])
+            ->assertSeeHtml('data-pb-tab-panel="content"')
+            ->assertDontSeeHtml('data-pb-section-toggle=')
+            ->assertDontSeeHtml('data-pb-expand-all')
+            ->html();
+
+        $this->assertStringNotContainsString('x-on:click="toggle(', $html);
+    }
+
+    #[Test]
+    public function the_schemas_are_not_part_of_the_snapshot(): void
+    {
+        $data = Livewire::test(LiveEdit::class)
+            ->call('openBlock', ['page' => 'home', 'theme' => $this->theme->id, 'path' => ['row-1', 'block-1']])
+            ->snapshot['data'];
+
+        $this->assertArrayNotHasKey('blockProperties', $data);
+        $this->assertArrayNotHasKey('propertyGroups', $data);
+        $this->assertStringNotContainsString('Fancy note', json_encode($data));
+    }
+
+    /*
+     * Three rich text fields drew three full editors, toolbars and all, and the sheet was
+     * a wall of them. Heavy fields show their value and open their editor on a click.
+     */
+    #[Test]
+    public function heavy_fields_show_their_value_until_opened(): void
+    {
+        $page = BuilderPage::first();
+        $components = $page->components;
+        $components['row-1']['blocks']['block-1']['alias'] = app(PageBuilderService::class)->getClassAlias(\Trinavo\LivewirePageBuilder\Blocks\RichText::class);
+        $components['row-1']['blocks']['block-1']['properties'] = ['content' => '<p>Hello sheet</p>'];
+        $page->update(['components' => $components]);
+        config()->set('page-builder.blocks', [\Trinavo\LivewirePageBuilder\Blocks\RichText::class]);
+
+        $html = Livewire::test(LiveEdit::class)
+            ->call('openBlock', ['page' => 'home', 'theme' => $this->theme->id, 'path' => ['row-1', 'block-1']])
+            ->html();
+
+        $this->assertStringContainsString('data-pb-lazy-field="content"', $html);
+        $this->assertStringContainsString('Hello sheet', $html);
+        $this->assertStringNotContainsString('id="rich-text-editor-', $html);
     }
 }

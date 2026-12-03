@@ -10,6 +10,6 @@ trait HasLoadingPlaceholder
 {
     public function placeholder(array $params = []): string
     {
-        return '<div class="h-20 animate-pulse rounded bg-gray-100 dark:bg-gray-700/50"></div>';
+        return '<div data-pb-loading class="h-20 animate-pulse rounded bg-gray-100 dark:bg-gray-700/50"></div>';
     }
 }

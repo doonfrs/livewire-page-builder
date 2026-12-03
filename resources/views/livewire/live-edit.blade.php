@@ -58,9 +58,6 @@
                 x-transition:leave="transition ease-in duration-150"
                 x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"></div>
 
-            {{-- The one colour palette behind every colour field on the sheet. --}}
-            <x-page-builder::color-popover :theme-attributes="$previewThemeAttributes" />
-
             {{-- Full width only while there is no room to spare: past 28rem the sheet is capped and
                  centred, so a handful of property fields never stretch across a desktop screen.
 
@@ -97,43 +94,24 @@
                     </button>
                 </div>
 
-                <div class="min-h-0 flex-1 overflow-y-auto">
-                    @if ($error)
+                @if ($error)
+                    <div class="min-h-0 flex-1 overflow-y-auto">
                         <div class="flex flex-col items-center justify-center p-6 text-center text-amber-700 dark:text-amber-400">
                             <x-heroicon-o-exclamation-triangle class="mb-2 h-8 w-8 text-amber-400" />
                             <div class="text-xs">{{ $error }}</div>
                         </div>
-                    @else
-                        <div class="divide-y divide-gray-100 dark:divide-gray-800">
-                            @foreach ($visibleGroups as $groupName => $group)
-                                <div class="px-3 py-3 @if ($loop->even) bg-gray-50 dark:bg-gray-800/50 @endif">
-                                    <div class="mb-1.5 flex items-center text-[0.65rem] font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400">
-                                        <x-dynamic-component :component="$group['icon']" class="me-1 h-3.5 w-3.5" />
-                                        {{ $group['label'] }}
-                                    </div>
-
-                                    <div class="{{ $group['layout'] }}"
-                                        wire:key="pb-live-group-{{ $this->fieldKey() }}-{{ $groupName }}">
-                                        @foreach ($group['properties'] as $property)
-                                            @php($fieldKey = $this->fieldKey() . '-' . $property['name'])
-                                            <div wire:key="pb-live-property-{{ $fieldKey }}" class="group">
-                                                @include('page-builder::livewire.builder.partials.property-field', [
-                                                    'property' => $property,
-                                                    'properties' => $properties,
-                                                    'rowId' => null,
-                                                    'blockId' => null,
-                                                    'key' => $fieldKey,
-                                                    'updateTarget' => \Trinavo\LivewirePageBuilder\Http\Livewire\LiveEdit::ALIAS,
-                                                    'previewThemeAttributes' => $previewThemeAttributes,
-                                                ])
-                                            </div>
-                                        @endforeach
-                                    </div>
-                                </div>
-                            @endforeach
-                        </div>
-                    @endif
-                </div>
+                    </div>
+                @elseif (! empty($tabs))
+                    {{-- The panel's tabs and show-when; each tab's sections all open, no folding. --}}
+                    @include('page-builder::livewire.builder.partials.property-sections', [
+                        'storageKey' => 'pb-sheet-view',
+                        'collapsible' => false,
+                        'rowId' => null,
+                        'blockId' => null,
+                        'updateTarget' => \Trinavo\LivewirePageBuilder\Http\Livewire\LiveEdit::ALIAS,
+                        'selection' => $this->fieldKey().'-'.$selection,
+                    ])
+                @endif
 
                 {{-- Opposite ends, never adjacent: Cancel throws away work that is already visible
                      on the page, so it must not sit under a thumb aiming for Save. Cancel takes the
