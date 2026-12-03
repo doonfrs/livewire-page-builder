@@ -136,6 +136,16 @@ class ImageBlock extends Block
         return 'pb-icon.image-block';
     }
 
+    /**
+     * The picture rounds its own corners in px (borderRadius below). The shared corner
+     * list wrote Tailwind classes to the same name: it showed no choice for a px value,
+     * and a class picked from it was read by the picture as 0.
+     */
+    protected function getBorderProperties(): array
+    {
+        return array_values(array_filter(parent::getBorderProperties(), fn ($property) => $property->name !== 'borderRadius'));
+    }
+
     public function getPageBuilderProperties(): array
     {
         return [

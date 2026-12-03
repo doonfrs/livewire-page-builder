@@ -31,6 +31,15 @@ class ImageBlockShapeTest extends TestCase
     }
 
     #[Test]
+    public function the_corner_field_is_the_pictures_own_px_size_only(): void
+    {
+        $corners = array_values(array_filter((new ImageBlock)->getAllProperties(), fn ($property) => $property->name === 'borderRadius'));
+
+        $this->assertCount(1, $corners, 'the shared corner list wrote to the same name');
+        $this->assertSame('px', $corners[0]->toArray()['unit'] ?? null);
+    }
+
+    #[Test]
     public function the_shape_options_style_the_picture(): void
     {
         $html = $this->html(['borderRadius' => 8, 'aspectRatio' => '21/8', 'minHeight' => '360', 'maxWidth' => '520', 'focusX' => '70', 'flip' => 'always']);
