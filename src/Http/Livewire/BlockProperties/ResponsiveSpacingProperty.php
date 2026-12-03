@@ -4,10 +4,12 @@ namespace Trinavo\LivewirePageBuilder\Http\Livewire\BlockProperties;
 
 use Livewire\Component;
 use Trinavo\LivewirePageBuilder\Support\Concerns\DispatchesBlockPropertyUpdate;
+use Trinavo\LivewirePageBuilder\Support\Concerns\HasLoadingPlaceholder;
 
 class ResponsiveSpacingProperty extends Component
 {
     use DispatchesBlockPropertyUpdate;
+    use HasLoadingPlaceholder;
 
     public array $property = [];
 

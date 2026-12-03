@@ -93,8 +93,15 @@ class BuilderBlock extends Component
         );
     }
 
+    /**
+     * Select this block from the server (the context menu). A click on the canvas does the
+     * same in the browser, see select() in the view. Nothing here changes, so nothing is
+     * re-rendered.
+     */
     public function blockSelected()
     {
+        $this->skipRender();
+
         $this->dispatch(
             'block-selected',
             blockId: $this->blockId,

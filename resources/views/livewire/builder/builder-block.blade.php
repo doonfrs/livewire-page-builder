@@ -10,6 +10,16 @@
     showDeleteModal: false,
     deleteMessage: '',
     deleteAction: null,
+    {{-- Selecting is a browser event, not a server call: the panel is the only thing that
+         needs the server, and it asks for itself. One round trip to open instead of two. --}}
+    select() {
+        this.$dispatch('block-selected', {
+            blockId: @js($blockId),
+            properties: this.$wire.properties,
+            blockClass: @js(md5((string) $this->getBlockClass())),
+            blockAlias: @js($blockAlias),
+        });
+    },
     calculatePosition(mouseX, mouseY) {
         const padding = 10;
         const menuWidth = Math.min(280, window.innerWidth - 2 * padding);
@@ -77,7 +87,7 @@
     <div class="relative h-full content-center">
     @if ($isRowBlock)
         <!-- For RowBlocks, add minimal click handling that doesn't interfere with inner blocks -->
-        <div class="builder-block relative h-full" @click.self="$wire.blockSelected()">
+        <div class="builder-block relative h-full" @click.self="select()">
             @if (!$classExists)
                 <div class="text-red-500">{{ __('Unknown block') }}: {{ $blockAlias }}</div>
             @else
@@ -89,7 +99,7 @@
              block's height down and centre it, as the storefront's wrapper does: without
              h-full a block sized to fill its height (a banner given a height) shrank to its
              own content and sat centred in an empty box. -->
-        <div class="cursor-pointer h-full" wire:click="blockSelected()"
+        <div class="cursor-pointer h-full" @click="select()"
             @click.capture="if (longPressed) { $event.preventDefault(); $event.stopPropagation(); longPressed = false; }">
             <div class="builder-block relative h-full content-center">
                 @if (!$classExists)

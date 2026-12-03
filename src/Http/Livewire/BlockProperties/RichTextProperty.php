@@ -6,10 +6,12 @@ use Livewire\Component;
 use Trinavo\LivewirePageBuilder\Config\Variables;
 use Trinavo\LivewirePageBuilder\Services\LocalizationService;
 use Trinavo\LivewirePageBuilder\Support\Concerns\DispatchesBlockPropertyUpdate;
+use Trinavo\LivewirePageBuilder\Support\Concerns\HasLoadingPlaceholder;
 
 class RichTextProperty extends Component
 {
     use DispatchesBlockPropertyUpdate;
+    use HasLoadingPlaceholder;
 
     public $rowId = null;
 
@@ -79,7 +81,8 @@ class RichTextProperty extends Component
             $this->currentValue = $this->localizedValues[$this->currentLocale] ?? '';
         }
 
-        // Load the variables when the component is mounted
+        // Once, on mount: every registered variable is resolved to show its value, and doing
+        // that on each render ran every variable's closure on every keystroke.
         $this->loadVariables();
     }
 
@@ -156,9 +159,6 @@ class RichTextProperty extends Component
     {
         // Always refresh content locales before rendering in case they've changed
         $this->contentLocales = $this->getLocalizationService()->getContentLocales();
-
-        // Refresh variables in case any have been added or changed
-        $this->loadVariables();
 
         return view('page-builder::livewire.builder.block-properties.rich-text');
     }

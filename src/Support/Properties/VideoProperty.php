@@ -19,16 +19,7 @@ class VideoProperty extends BlockProperty
 
     public function toArray(): array
     {
-        return [
-            'name' => $this->name,
-            'label' => $this->label,
-            'type' => $this->getType(),
-            'defaultValue' => $this->defaultValue,
-            'group' => $this->group,
-            'groupLabel' => $this->groupLabel,
-            'groupIcon' => $this->groupIcon,
-            'groupColumns' => $this->groupColumns,
-        ];
+        return $this->baseArray();
     }
 
     /**

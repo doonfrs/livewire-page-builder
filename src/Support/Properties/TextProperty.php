@@ -31,19 +31,11 @@ class TextProperty extends BlockProperty
 
     public function toArray(): array
     {
-        return [
-            'name' => $this->name,
-            'label' => $this->label,
-            'type' => $this->getType(),
-            'defaultValue' => $this->defaultValue,
+        return array_merge($this->baseArray(), [
             'min' => $this->min,
             'max' => $this->max,
             'numeric' => $this->numeric,
-            'group' => $this->group,
-            'groupLabel' => $this->groupLabel,
-            'groupIcon' => $this->groupIcon,
-            'groupColumns' => $this->groupColumns,
-        ];
+        ]);
     }
 
     /**

@@ -2,9 +2,9 @@
 
 namespace Trinavo\LivewirePageBuilder\Tests\Feature;
 
+use Illuminate\Support\Facades\Blade;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\Test;
-use Trinavo\LivewirePageBuilder\Http\Livewire\BlockProperties\ColorPicker;
 use Trinavo\LivewirePageBuilder\Http\Livewire\PageEditor;
 use Trinavo\LivewirePageBuilder\Models\BuilderPage;
 use Trinavo\LivewirePageBuilder\Models\Theme;
@@ -100,18 +100,15 @@ class PreviewThemeTest extends TestCase
     {
         app(PageBuilderUIService::class)->setPreviewTheme(name: 'bloom-sense');
 
-        $component = Livewire::test(ColorPicker::class, [
-            'propertyName' => 'text_color',
-            'propertyLabel' => 'Text Color',
-            'currentValue' => 'primary',
-        ]);
-
-        // The current-value chip in the panel, plus the theme tab's grid template, which
-        // x-for stamps once per colour group (attributes included) when the palette opens.
-        $this->assertSame(
-            2,
-            substr_count($component->html(), 'data-pb-theme data-theme="bloom-sense"'),
+        $html = Blade::render(
+            '<x-page-builder::color-field name="text_color" value="primary" :theme-attributes="$attributes" />'
+            .'<x-page-builder::color-popover :theme-attributes="$attributes" />',
+            ['attributes' => app(PageBuilderUIService::class)->getPreviewThemeAttributes()]
         );
+
+        // The current-value chip on the field, plus the shared palette's theme tab grid
+        // template, which x-for stamps once per colour group (attributes included).
+        $this->assertSame(2, substr_count($html, 'data-pb-theme data-theme="bloom-sense"'));
     }
 
     #[Test]

@@ -7,17 +7,15 @@ use Illuminate\Support\ServiceProvider;
 use Livewire\ComponentHookRegistry;
 use Livewire\Livewire;
 use Trinavo\LivewirePageBuilder\Config\Variables;
-use Trinavo\LivewirePageBuilder\Contracts\StoresUploadedImages;
 use Trinavo\LivewirePageBuilder\Console\InstallPageBuilderCommand;
 use Trinavo\LivewirePageBuilder\Console\LayoutLabCommand;
+use Trinavo\LivewirePageBuilder\Contracts\StoresUploadedImages;
 use Trinavo\LivewirePageBuilder\Http\Livewire\BlockProperties;
-use Trinavo\LivewirePageBuilder\Http\Livewire\BlockProperties\ColorPicker;
 use Trinavo\LivewirePageBuilder\Http\Livewire\BlockProperties\FlexibleSizeProperty;
 use Trinavo\LivewirePageBuilder\Http\Livewire\BlockProperties\IconProperty as IconPropertyComponent;
 use Trinavo\LivewirePageBuilder\Http\Livewire\BlockProperties\ImageProperty;
 use Trinavo\LivewirePageBuilder\Http\Livewire\BlockProperties\ResponsiveSpacingProperty as ResponsiveSpacingPropertyComponent;
 use Trinavo\LivewirePageBuilder\Http\Livewire\BlockProperties\RichTextProperty;
-use Trinavo\LivewirePageBuilder\Http\Livewire\BlockProperties\SelectProperty;
 use Trinavo\LivewirePageBuilder\Http\Livewire\BlockProperties\SimpleTextProperty;
 use Trinavo\LivewirePageBuilder\Http\Livewire\BlockProperties\VideoProperty;
 use Trinavo\LivewirePageBuilder\Http\Livewire\BuilderBlock;
@@ -35,6 +33,7 @@ use Trinavo\LivewirePageBuilder\Services\PageBuilderUIService;
 use Trinavo\LivewirePageBuilder\Services\ThemeEncryptionService;
 use Trinavo\LivewirePageBuilder\Services\ThemeService;
 use Trinavo\LivewirePageBuilder\Support\LiveEditVisibilityHook;
+use Trinavo\LivewirePageBuilder\Support\PropertySchemaCache;
 
 class PageBuilderServiceProvider extends ServiceProvider
 {
@@ -129,6 +128,10 @@ class PageBuilderServiceProvider extends ServiceProvider
         $this->app->bindIf(StoresUploadedImages::class, DefaultUploadedImageStore::class);
 
         // Register the localization service
+        // Request scoped: a block's schemas are built once per request, never reused
+        // across requests (or queue jobs), where their options may have changed.
+        $this->app->scoped(PropertySchemaCache::class);
+
         $this->app->singleton(LocalizationService::class, function ($app) {
             return new LocalizationService;
         });
@@ -206,13 +209,11 @@ class PageBuilderServiceProvider extends ServiceProvider
         Livewire::component('row-block', RowBlock::class);
         Livewire::component('builder-page-block', BuilderPageBlock::class);
         Livewire::component(LiveEdit::ALIAS, LiveEdit::class);
-        Livewire::component('block-properties.color-picker', ColorPicker::class);
         Livewire::component('block-properties.flexible-size-property', FlexibleSizeProperty::class);
         Livewire::component('block-properties.icon-property', IconPropertyComponent::class);
         Livewire::component('block-properties.responsive-spacing-property', ResponsiveSpacingPropertyComponent::class);
         Livewire::component('block-properties.image-property', ImageProperty::class);
         Livewire::component('block-properties.video-property', VideoProperty::class);
-        Livewire::component('block-properties.select-property', SelectProperty::class);
         Livewire::component('block-properties.richtext-property', RichTextProperty::class);
         Livewire::component('block-properties.simpletext-property', SimpleTextProperty::class);
         Livewire::component('language-switcher', \Trinavo\LivewirePageBuilder\Http\Livewire\LanguageSwitcher::class);

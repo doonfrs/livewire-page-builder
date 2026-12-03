@@ -45,6 +45,8 @@
             x-on:pb-live-preview.window="applyPreview($event.detail)"
             {{-- Escape is the keyboard spelling of Cancel, so it reverts the same way. --}}
             x-on:keydown.escape.window="if (show) $wire.close()"
+            {{-- Shipped once for the sheet's one colour palette (<x-page-builder::color-popover>). --}}
+            data-pb-palette="{{ json_encode($palette) }}"
             style="font-size:initial">
 
             {{-- Backdrop dims the page but does not dismiss: edits are already live on the page
@@ -55,6 +57,9 @@
                 x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
                 x-transition:leave="transition ease-in duration-150"
                 x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"></div>
+
+            {{-- The one colour palette behind every colour field on the sheet. --}}
+            <x-page-builder::color-popover :theme-attributes="$previewThemeAttributes" />
 
             {{-- Full width only while there is no room to spare: past 28rem the sheet is capped and
                  centred, so a handful of property fields never stretch across a desktop screen.
@@ -100,14 +105,14 @@
                         </div>
                     @else
                         <div class="divide-y divide-gray-100 dark:divide-gray-800">
-                            @foreach ($propertyGroups as $groupName => $group)
+                            @foreach ($visibleGroups as $groupName => $group)
                                 <div class="px-3 py-3 @if ($loop->even) bg-gray-50 dark:bg-gray-800/50 @endif">
                                     <div class="mb-1.5 flex items-center text-[0.65rem] font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                         <x-dynamic-component :component="$group['icon']" class="me-1 h-3.5 w-3.5" />
                                         {{ $group['label'] }}
                                     </div>
 
-                                    <div class="space-y-2 {{ $group['columns'] > 1 ? 'grid grid-cols-' . $group['columns'] . ' gap-2 space-y-0' : '' }}"
+                                    <div class="{{ $group['layout'] }}"
                                         wire:key="pb-live-group-{{ $this->fieldKey() }}-{{ $groupName }}">
                                         @foreach ($group['properties'] as $property)
                                             @php($fieldKey = $this->fieldKey() . '-' . $property['name'])
@@ -119,6 +124,7 @@
                                                     'blockId' => null,
                                                     'key' => $fieldKey,
                                                     'updateTarget' => \Trinavo\LivewirePageBuilder\Http\Livewire\LiveEdit::ALIAS,
+                                                    'previewThemeAttributes' => $previewThemeAttributes,
                                                 ])
                                             </div>
                                         @endforeach

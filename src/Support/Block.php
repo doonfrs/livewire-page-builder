@@ -11,8 +11,10 @@ use Trinavo\LivewirePageBuilder\Support\Properties\CheckboxProperty;
 use Trinavo\LivewirePageBuilder\Support\Properties\ColorProperty;
 use Trinavo\LivewirePageBuilder\Support\Properties\FlexibleSizeProperty;
 use Trinavo\LivewirePageBuilder\Support\Properties\ImageProperty;
+use Trinavo\LivewirePageBuilder\Support\Properties\PropertySection;
 use Trinavo\LivewirePageBuilder\Support\Properties\ResponsiveSpacingProperty;
 use Trinavo\LivewirePageBuilder\Support\Properties\SelectProperty;
+use Trinavo\LivewirePageBuilder\Support\Properties\Tab;
 use Trinavo\LivewirePageBuilder\Support\Properties\TextProperty;
 
 abstract class Block extends Component
@@ -342,26 +344,67 @@ abstract class Block extends Component
 
     /**
      * Get the shared properties for the block in the page builder UI.
+     *
+     * Each provider lands on the panel tab it belongs to: how the block looks on Style,
+     * how it sits on the page on Advanced. A provider (or a block overriding one) that
+     * names a tab itself keeps it.
      */
     public function getSharedProperties(): array
     {
-        return array_merge(
-            $this->getResponsiveProperties(),
-            $this->getVisibilityProperties(),
-            $this->getSpacingProperties(),
-            $this->getStyleProperties(),
-            $this->getTypographyProperties(),
-            $this->getTextProperties(),
-            $this->getThemeProperties(),
-            $this->getBackgroundImageProperties(),
-            $this->getBorderProperties(),
-            $this->getBoxShadowProperties(),
-            $this->getBackdropFilterProperties(),
-            $this->getFilterProperties(),
-            $this->getLayoutProperties(),
-            $this->getTransformProperties(),
-            $this->getPerformanceProperties()
-        );
+        // In the order the panel lists them within each tab.
+        $providers = [
+            [Tab::ADVANCED, $this->getResponsiveProperties()],
+            [Tab::ADVANCED, $this->getVisibilityProperties()],
+            [Tab::ADVANCED, $this->getSpacingProperties()],
+            [Tab::STYLE, $this->getStyleProperties()],
+            [Tab::STYLE, $this->getTypographyProperties()],
+            [Tab::STYLE, $this->getTextProperties()],
+            [Tab::STYLE, $this->getThemeProperties()],
+            [Tab::STYLE, $this->getBackgroundImageProperties()],
+            [Tab::STYLE, $this->getBorderProperties()],
+            [Tab::STYLE, $this->getBoxShadowProperties()],
+            [Tab::STYLE, $this->getBackdropFilterProperties()],
+            [Tab::STYLE, $this->getFilterProperties()],
+            [Tab::ADVANCED, $this->getLayoutProperties()],
+            [Tab::ADVANCED, $this->getTransformProperties()],
+            [Tab::ADVANCED, $this->getPerformanceProperties()],
+        ];
+
+        $properties = [];
+
+        foreach ($providers as [$tab, $provided]) {
+            foreach (self::flattenProperties($provided) as $property) {
+                $property->tab ??= $tab;
+                $properties[] = $property;
+            }
+        }
+
+        return $properties;
+    }
+
+    /**
+     * Turn what a block declares - properties and PropertySections, in any mix - into a
+     * flat list of properties, each carrying its section, tab and conditions.
+     *
+     * Everything that reads properties by name goes through this, so a section is purely
+     * a way of writing the panel and never changes what is saved.
+     *
+     * @param  array<int, BlockProperty|PropertySection|mixed>  $items
+     * @return array<int, BlockProperty>
+     */
+    public static function flattenProperties(array $items): array
+    {
+        $flat = [];
+
+        foreach ($items as $item) {
+            if ($item instanceof PropertySection) {
+                array_push($flat, ...$item->properties());
+            } elseif ($item instanceof BlockProperty) {
+                $flat[] = $item;
+            }
+        }
+
+        return $flat;
     }
 
     /**
@@ -525,7 +568,8 @@ abstract class Block extends Component
     protected function getThemeProperties(): array
     {
         return [
-            new CheckboxProperty(name: 'forceDarkMode', label: __('Force Dark Mode'), defaultValue: $this->forceDarkMode),
+            (new CheckboxProperty(name: 'forceDarkMode', label: __('Force Dark Mode'), defaultValue: $this->forceDarkMode))
+                ->setGroup('dark_mode', __('Dark Mode'), 1, 'heroicon-o-moon'),
         ];
     }
 
@@ -902,7 +946,17 @@ abstract class Block extends Component
         $byName = null;
         $resolved = [];
 
-        foreach ($declared as $property) {
+        // Sections unpack in place; names and plain properties pass through as they are.
+        $expanded = [];
+        foreach ($declared as $item) {
+            if ($item instanceof PropertySection) {
+                array_push($expanded, ...$item->properties());
+            } else {
+                $expanded[] = $item;
+            }
+        }
+
+        foreach ($expanded as $property) {
             if ($property instanceof BlockProperty) {
                 $resolved[] = $property;
 
@@ -976,7 +1030,7 @@ abstract class Block extends Component
                 $propertyValues[$property->name] = $resolvedDefault;
             }
         }
-        foreach ($this->getPageBuilderProperties() as $property) {
+        foreach ($this->getOwnProperties() as $property) {
             if ($property instanceof ResponsiveSpacingProperty) {
                 foreach ($property->getFieldDefaults() as $fieldName => $value) {
                     if ($value !== null) {
@@ -1035,9 +1089,19 @@ abstract class Block extends Component
     public function getAllProperties(): array
     {
         return array_merge(
-            $this->getPageBuilderProperties(),
+            $this->getOwnProperties(),
             $this->getSharedProperties()
         );
+    }
+
+    /**
+     * getPageBuilderProperties(), flattened: the block's own fields, sections unpacked.
+     *
+     * @return array<int, BlockProperty>
+     */
+    public function getOwnProperties(): array
+    {
+        return self::flattenProperties($this->getPageBuilderProperties());
     }
 
     public function getPageBuilderHeightClasses(): string

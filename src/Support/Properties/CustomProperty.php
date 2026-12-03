@@ -28,18 +28,10 @@ class CustomProperty extends BlockProperty
 
     public function toArray(): array
     {
-        return [
-            'name' => $this->name,
-            'label' => $this->label,
-            'type' => $this->getType(),
-            'defaultValue' => $this->defaultValue,
+        return array_merge($this->baseArray(), [
             'component' => $this->component,
             'config' => $this->config,
-            'group' => $this->group,
-            'groupLabel' => $this->groupLabel,
-            'groupIcon' => $this->groupIcon,
-            'groupColumns' => $this->groupColumns,
-        ];
+        ]);
     }
 
     /**

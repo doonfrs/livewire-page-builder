@@ -75,16 +75,9 @@ class SimpleTextProperty extends BlockProperty
 
     public function toArray(): array
     {
-        $baseArray = [
-            'name' => $this->name,
-            'label' => $this->label,
-            'type' => $this->getType(),
-            'group' => $this->group,
-            'groupLabel' => $this->groupLabel,
-            'groupIcon' => $this->groupIcon,
-            'groupColumns' => $this->groupColumns,
+        $baseArray = array_merge($this->baseArray(), [
             'multilingual' => $this->multilingual,
-        ];
+        ]);
 
         if ($this->multilingual) {
             $baseArray['defaultValue'] = app(LocalizationService::class)->createMultilingualContent($this->localizedValues);

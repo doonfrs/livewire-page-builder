@@ -502,5 +502,16 @@
     "Picture for right-to-left languages": "Picture for right-to-left languages",
     "Line style": "Line style",
     "Dashed": "Dashed",
-    "Dotted": "Dotted"
+    "Dotted": "Dotted",
+    "Style": "Style",
+    "Advanced": "Advanced",
+    "Settings": "Settings",
+    "Colors": "Colors",
+    "Dark Mode": "Dark Mode",
+    "Expand all": "Expand all",
+    "Collapse all": "Collapse all",
+    "Has changes": "Has changes",
+    "Put this section back to its defaults?": "Put this section back to its defaults?",
+    "Reset to defaults": "Reset to defaults",
+    "Hex color": "Hex color"
 }

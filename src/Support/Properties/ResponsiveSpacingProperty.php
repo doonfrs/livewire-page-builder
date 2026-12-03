@@ -36,10 +36,7 @@ class ResponsiveSpacingProperty extends BlockProperty
         $studlyName = Str::studly($this->name);
         $directionLabels = $this->getDirectionLabels();
 
-        return [
-            'name' => $this->name,
-            'label' => $this->label,
-            'type' => $this->getType(),
+        return array_merge($this->baseArray(), [
             'devices' => array_map(function (array $device) {
                 $device['label'] = __($device['label']);
 
@@ -48,11 +45,7 @@ class ResponsiveSpacingProperty extends BlockProperty
             'directions' => array_map(fn (string $label) => __($label), $directionLabels),
             'fields' => $this->buildFieldMap($studlyName, $directionLabels),
             'values' => $this->normalizeDefaultValues($directionLabels),
-            'group' => $this->group,
-            'groupLabel' => $this->groupLabel,
-            'groupIcon' => $this->groupIcon,
-            'groupColumns' => $this->groupColumns,
-        ];
+        ]);
     }
 
     /**

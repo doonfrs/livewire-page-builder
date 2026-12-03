@@ -28,18 +28,10 @@ class IconProperty extends BlockProperty
 
     public function toArray(): array
     {
-        return [
-            'name' => $this->name,
-            'label' => $this->label,
-            'type' => $this->getType(),
-            'defaultValue' => $this->defaultValue,
+        return array_merge($this->baseArray(), [
             'styles' => $this->styles,
             'sets' => $this->sets,
-            'group' => $this->group,
-            'groupLabel' => $this->groupLabel,
-            'groupIcon' => $this->groupIcon,
-            'groupColumns' => $this->groupColumns,
-        ];
+        ]);
     }
 
     /**

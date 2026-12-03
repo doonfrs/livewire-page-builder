@@ -31,19 +31,11 @@ class FlexibleSizeProperty extends BlockProperty
 
     public function toArray(): array
     {
-        return [
-            'name' => $this->name,
-            'label' => $this->label,
-            'type' => $this->getType(),
-            'defaultValue' => $this->defaultValue,
+        return array_merge($this->baseArray(), [
             'classes' => $this->classes,
             'allowCustom' => $this->allowCustom,
             'unit' => $this->unit,
-            'group' => $this->group,
-            'groupLabel' => $this->groupLabel,
-            'groupIcon' => $this->groupIcon,
-            'groupColumns' => $this->groupColumns,
-        ];
+        ]);
     }
 
     /**

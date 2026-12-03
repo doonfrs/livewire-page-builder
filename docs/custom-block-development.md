@@ -103,36 +103,100 @@ public function getPageBuilderProperties(): array
 
 Every property name must match a `public` property on the component class — that's where the value is stored and how it gets passed to the view.
 
-### Property groups
+### Tabs, sections and conditions
 
-Group related properties together with `setGroup()`. They render as collapsible sections in the property panel:
+The property panel has three tabs:
+
+| Tab | What goes there |
+|---|---|
+| `Tab::CONTENT` | What the block shows and does: texts, pictures, links, what to list, how many per row |
+| `Tab::STYLE` | How it looks: card styles, colours, fonts, borders, shadows |
+| `Tab::ADVANCED` | How it sits on the page: size, spacing, hiding per device, position, transforms |
+
+Inside a tab, properties are drawn in **sections** that open and close. The whole panel is drawn once, when a block is selected; switching tabs, opening sections and showing or hiding fields by their conditions then happen in the browser, with no request. By default the first section of each tab is open; the rest open when clicked, and the browser remembers each block type's tab and open sections. Keep fields cheap to draw: a field type that needs a Livewire component of its own costs a server render for every block selection, even in a closed section.
+
+Declare a whole section at once with `PropertySection`:
 
 ```php
-return [
-    (new TextProperty('title', __('Title')))
-        ->setGroup('content', __('Content'), 1, 'heroicon-o-document-text'),
+use Trinavo\LivewirePageBuilder\Support\Properties\PropertySection;
+use Trinavo\LivewirePageBuilder\Support\Properties\Tab;
 
-    (new TextProperty('subtitle', __('Subtitle')))
-        ->setGroup('content', __('Content'), 1, 'heroicon-o-document-text'),
+public function getPageBuilderProperties(): array
+{
+    return [
+        // Ungrouped: lands in the leading "Settings" section of the Content tab.
+        new TextProperty('title', __('Title')),
 
-    (new ImageProperty('background', __('Background')))
-        ->setGroup('appearance', __('Appearance'), 2, 'heroicon-o-swatch'),
+        PropertySection::make('cardDesign', __('Card design'))
+            ->tab(Tab::STYLE)
+            ->icon('heroicon-o-rectangle-stack')
+            ->schema([
+                new SelectProperty('cardStyle', __('Card style'), [
+                    'card' => __('Card'),
+                    'bento' => __('Bento'),
+                ], 'card'),
+            ]),
 
-    (new CheckboxProperty('overlay', __('Dark overlay')))
-        ->setGroup('appearance', __('Appearance'), 2, 'heroicon-o-swatch'),
-];
+        // Shown only while the bento style is picked.
+        PropertySection::make('bentoCard', __('Bento card'))
+            ->tab(Tab::STYLE)
+            ->columns(2)
+            ->visibleWhen('cardStyle', 'bento')
+            ->schema([
+                new ColorProperty('bentoCardColor', __('Card')),
+                new ColorProperty('bentoButtonColor', __('Button')),
+            ]),
+
+        PropertySection::make('extras', __('Extras'))
+            ->collapsed()   // starts closed even when it is the first section
+            ->schema([...]),
+    ];
+}
 ```
 
-`setGroup($group, $groupLabel = null, $columns = 1, $groupIcon = null)`:
+`PropertySection` methods: `make($key, $label)`, `tab()`, `icon()`, `columns(1-4)`, `collapsed(bool = true)`, `visibleWhen()`, `hiddenWhen()`, `schema([...])`. Sections can be nested; `null` entries in `schema()` are skipped, so a field can be added conditionally.
 
-- `$group` — internal id (string)
-- `$groupLabel` — display name (defaults to ucfirst of `$group`)
-- `$columns` — how many columns the property grid uses inside the group (1 or 2)
-- `$groupIcon` — Blade icon name shown on the group header
+A section is only a way of writing the panel. `Block::flattenProperties()` stamps each field with its tab, section and conditions and hands back a flat list, so saving, defaults (`getPropertyValues()`), live edit and anything reading properties by name never see sections. Use `getOwnProperties()` (or `getAllProperties()`) rather than `getPageBuilderProperties()` when you need the flat list.
 
-When `$groupIcon` is omitted, the package falls back to a default icon based on common group names:
+The same can be said per field, which is handy for one-offs:
 
-| Group name | Default icon |
+```php
+(new TextProperty('newArrivalsDays', __('New arrivals days'), numeric: true))
+    ->tab(Tab::CONTENT)
+    ->section('products', __('Products to show'), 'heroicon-o-funnel', columns: 1)
+    ->visibleWhen('contentFilter', 'new_arrivals');
+```
+
+`section($key, $label = null, $icon = null, $columns = 1)` is `setGroup()` under a clearer name; `setGroup($group, $groupLabel, $columns, $groupIcon)` keeps working. A field's own `tab()` and section win over its `PropertySection`'s; conditions add up.
+
+#### Conditions
+
+- `visibleWhen('property', $values)` shows the field while that property of the same block holds one of `$values` (a value or an array).
+- `hiddenWhen('property', $values)` hides it instead.
+- Several calls must all pass.
+- Matching is loose: `3` matches the `'3'` a select stores, and `true` matches whatever a checkbox sends.
+- `PropertyConditions::FILLED` matches any value that is not empty (a picture, a text in any language).
+
+A hidden field keeps its value: switching back shows what it had.
+
+#### When a property names no tab
+
+- An ungrouped colour of the block's own goes to **Style**, into a "Colors" section.
+- Anything else of the block's own goes to **Content**.
+- The shared properties (section 4) already name theirs: colours, background, typography, borders, shadows, filters and dark mode on Style; size, visibility, spacing, position, transforms and lazy loading on Advanced.
+
+So an existing block works unchanged; adding tabs and sections only makes its panel easier to read.
+
+#### Keeping a panel focused
+
+- Put what most owners change first: the leading section of Content opens by itself.
+- Give a select that switches between variants its own section, and put each variant's settings in a section with `visibleWhen()` on that select. A block with thirty card styles then shows one style's settings, not thirty.
+- Group per-device fields (mobile, tablet, desktop) into one section with `columns(3)`.
+- Leave rarely used fields in a closed section rather than leaving them out.
+
+When `icon()` (or `$groupIcon`) is omitted, the package falls back to a default icon based on common section names:
+
+| Section name | Default icon |
 |---|---|
 | `responsive` | `heroicon-o-device-phone-mobile` |
 | `visibility` | `heroicon-o-eye` |

@@ -6,10 +6,12 @@ use Livewire\Component;
 use Trinavo\LivewirePageBuilder\Services\IconKeywords;
 use Trinavo\LivewirePageBuilder\Services\IconService;
 use Trinavo\LivewirePageBuilder\Support\Concerns\DispatchesBlockPropertyUpdate;
+use Trinavo\LivewirePageBuilder\Support\Concerns\HasLoadingPlaceholder;
 
 class IconProperty extends Component
 {
     use DispatchesBlockPropertyUpdate;
+    use HasLoadingPlaceholder;
 
     public $propertyName;
 

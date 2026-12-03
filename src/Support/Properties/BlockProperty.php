@@ -10,6 +10,9 @@ abstract class BlockProperty
 
     public $defaultValue = null;
 
+    /**
+     * The section this property is drawn in. "Group" is the historical name.
+     */
     public ?string $group = null;
 
     public ?string $groupLabel = null;
@@ -17,6 +20,22 @@ abstract class BlockProperty
     public ?string $groupIcon = null;
 
     public ?int $groupColumns = null;
+
+    /**
+     * Whether the section starts closed. Null lets the panel decide: the first section of
+     * each tab opens, the rest wait to be asked for.
+     */
+    public ?bool $groupCollapsed = null;
+
+    /**
+     * Tab::CONTENT, Tab::STYLE or Tab::ADVANCED; null lets the panel route it.
+     */
+    public ?string $tab = null;
+
+    /**
+     * @var array<int, array{property: string, values: array, not: bool}>
+     */
+    public array $conditions = [];
 
     public function __construct(
         string $name,
@@ -34,9 +53,69 @@ abstract class BlockProperty
     public function setGroup(?string $group, ?string $groupLabel = null, ?int $columns = 1, ?string $groupIcon = null): static
     {
         $this->group = $group;
-        $this->groupLabel = $groupLabel ?? ucfirst($group);
+        $this->groupLabel = $groupLabel ?? ($group === null ? null : ucfirst($group));
         $this->groupColumns = $columns;
         $this->groupIcon = $groupIcon;
+
+        return $this;
+    }
+
+    /**
+     * Put this property in a section of its tab. The same thing as setGroup(), named for
+     * what the panel draws.
+     */
+    public function section(string $key, ?string $label = null, ?string $icon = null, int $columns = 1): static
+    {
+        return $this->setGroup($key, $label, $columns, $icon);
+    }
+
+    /**
+     * The panel tab this property lives on: Tab::CONTENT, Tab::STYLE or Tab::ADVANCED.
+     */
+    public function tab(string $tab): static
+    {
+        $this->tab = Tab::normalize($tab);
+
+        return $this;
+    }
+
+    /**
+     * Show this property only while another property of the same block holds one of
+     * these values. Pass PropertyConditions::FILLED for "has any value". Several calls
+     * must all pass.
+     */
+    public function visibleWhen(string $property, mixed $values): static
+    {
+        return $this->addCondition($property, $values, false);
+    }
+
+    /**
+     * Hide this property while another property holds one of these values.
+     */
+    public function hiddenWhen(string $property, mixed $values): static
+    {
+        return $this->addCondition($property, $values, true);
+    }
+
+    /**
+     * Used by PropertySection to pass its own conditions down.
+     *
+     * @param  array<int, array{property: string, values: array, not: bool}>  $conditions
+     */
+    public function prependConditions(array $conditions): static
+    {
+        $this->conditions = array_merge($conditions, $this->conditions);
+
+        return $this;
+    }
+
+    protected function addCondition(string $property, mixed $values, bool $not): static
+    {
+        $this->conditions[] = [
+            'property' => $property,
+            'values' => is_array($values) ? array_values($values) : [$values],
+            'not' => $not,
+        ];
 
         return $this;
     }
@@ -72,6 +151,27 @@ abstract class BlockProperty
     public function needsRoom(): bool
     {
         return false;
+    }
+
+    /**
+     * The keys every property type shares. Subclasses merge their own on top, so a new
+     * piece of panel metadata is added here once instead of to every type.
+     */
+    protected function baseArray(): array
+    {
+        return [
+            'name' => $this->name,
+            'label' => $this->label,
+            'type' => $this->getType(),
+            'defaultValue' => $this->defaultValue,
+            'group' => $this->group,
+            'groupLabel' => $this->groupLabel,
+            'groupIcon' => $this->groupIcon,
+            'groupColumns' => $this->groupColumns,
+            'groupCollapsed' => $this->groupCollapsed,
+            'tab' => $this->tab,
+            'conditions' => $this->conditions,
+        ];
     }
 
     abstract public function getType(): string;

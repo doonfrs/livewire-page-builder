@@ -10,6 +10,7 @@ use Livewire\WithFileUploads;
 use Trinavo\LivewirePageBuilder\Models\BuilderPage;
 use Trinavo\LivewirePageBuilder\Services\PageBuilderService;
 use Trinavo\LivewirePageBuilder\Services\PageBuilderUIService;
+use Trinavo\LivewirePageBuilder\Support\ColorPalette;
 use Trinavo\LivewirePageBuilder\Support\Concerns\OrganizesBlockProperties;
 use Trinavo\LivewirePageBuilder\Support\Properties\BlockProperty;
 
@@ -102,7 +103,31 @@ class LiveEdit extends Component
 
     public function render()
     {
-        return view('page-builder::livewire.live-edit');
+        return view('page-builder::livewire.live-edit', [
+            'visibleGroups' => $this->visibleGroups(),
+            'previewThemeAttributes' => app(PageBuilderUIService::class)->getPreviewThemeAttributes(),
+            'palette' => ColorPalette::palette(),
+        ]);
+    }
+
+    /**
+     * The groups as drawn: fields whose visibleWhen/hiddenWhen fail for the values being
+     * edited are left out, and a group left with nothing is dropped. Re-worked on every
+     * render, so a change that reveals a field shows it straight away.
+     */
+    protected function visibleGroups(): array
+    {
+        $groups = [];
+
+        foreach ($this->propertyGroups as $name => $group) {
+            $visible = $this->visibleProperties($group['properties'], $this->properties);
+
+            if ($visible !== []) {
+                $groups[$name] = ['properties' => $visible, 'layout' => $this->sectionLayoutClass((int) ($group['columns'] ?? 1))] + $group;
+            }
+        }
+
+        return $groups;
     }
 
     /**

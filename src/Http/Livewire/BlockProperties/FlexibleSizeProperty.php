@@ -2,13 +2,14 @@
 
 namespace Trinavo\LivewirePageBuilder\Http\Livewire\BlockProperties;
 
-use Illuminate\Support\Facades\Log;
 use Livewire\Component;
 use Trinavo\LivewirePageBuilder\Support\Concerns\DispatchesBlockPropertyUpdate;
+use Trinavo\LivewirePageBuilder\Support\Concerns\HasLoadingPlaceholder;
 
 class FlexibleSizeProperty extends Component
 {
     use DispatchesBlockPropertyUpdate;
+    use HasLoadingPlaceholder;
 
     public $property;
 
@@ -141,30 +142,7 @@ class FlexibleSizeProperty extends Component
 
     protected function updateValue($newValue)
     {
-        Log::debug('FlexibleSizeProperty::updateValue called', [
-            'property' => $this->property['name'] ?? 'unknown',
-            'oldValue' => $this->value,
-            'newValue' => $newValue,
-            'rowId' => $this->rowId,
-            'blockId' => $this->blockId,
-            'mode' => $this->mode,
-            'timestamp' => now()->toISOString(),
-        ]);
-
         $this->value = $newValue;
-
-        Log::debug('FlexibleSizeProperty dispatching updateBlockProperty event', [
-            'property' => $this->property['name'] ?? 'unknown',
-            'value' => $newValue,
-            'rowId' => $this->rowId,
-            'blockId' => $this->blockId,
-            'eventData' => [
-                'rowId' => $this->rowId,
-                'blockId' => $this->blockId,
-                'propertyName' => $this->property['name'],
-                'value' => $newValue,
-            ],
-        ]);
 
         $this->dispatchBlockPropertyUpdate($this->property['name'], $newValue);
     }

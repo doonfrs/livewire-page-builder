@@ -34,7 +34,7 @@
             <button
                 type="button"
                 x-data="{}"
-                @click="$dispatch('open-variables-modal')"
+                @click="$dispatch('open-variables-modal', @js($propertyName))"
                 class="inline-flex items-center text-xs px-2 py-1 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-600 dark:text-gray-300 rounded-md transition-colors duration-200">
                 <x-heroicon-o-variable class="w-4 h-4 me-1" />
                 {{ __('Variables') }}
@@ -89,7 +89,9 @@
                 this.open = false;
             }
         }"
-        @open-variables-modal.window="open = true"
+        {{-- Addressed by property name: every rich text field has a modal of its own, and a
+             bare event opened all of them at once, stacked. --}}
+        @open-variables-modal.window="if ($event.detail === @js($propertyName)) open = true"
         x-show="open"
         x-transition:enter="transition ease-out duration-200"
         x-transition:enter-start="opacity-0 transform scale-95"

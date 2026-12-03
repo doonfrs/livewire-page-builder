@@ -8,10 +8,12 @@ use Livewire\Component;
 use Livewire\WithFileUploads;
 use Trinavo\LivewirePageBuilder\Contracts\StoresUploadedImages;
 use Trinavo\LivewirePageBuilder\Support\Concerns\DispatchesBlockPropertyUpdate;
+use Trinavo\LivewirePageBuilder\Support\Concerns\HasLoadingPlaceholder;
 
 class ImageProperty extends Component
 {
     use DispatchesBlockPropertyUpdate;
+    use HasLoadingPlaceholder;
     use WithFileUploads;
 
     public $propertyName;
@@ -36,19 +38,11 @@ class ImageProperty extends Component
      */
     public function updatedUploadedImage()
     {
-        Log::debug('ImageProperty::updatedUploadedImage hook triggered');
         $this->uploadImage();
     }
 
     public function uploadImage()
     {
-        Log::debug('ImageProperty::uploadImage called', [
-            'propertyName' => $this->propertyName,
-            'rowId' => $this->rowId,
-            'blockId' => $this->blockId,
-            'uploadedImage' => $this->uploadedImage ? 'Present' : 'NULL',
-        ]);
-
         // Validate that uploadedImage exists before processing
         if (! $this->uploadedImage) {
             Log::warning('ImageProperty::uploadImage - uploadedImage is null, returning early');
@@ -56,14 +50,11 @@ class ImageProperty extends Component
             return;
         }
 
-        Log::debug('ImageProperty::uploadImage - Starting validation');
-
         try {
             $this->validate([
                 'uploadedImage' => 'image|mimes:jpg,jpeg,png,gif,webp|max:10240', // raster images only, max 10MB
             ]);
 
-            Log::debug('ImageProperty::uploadImage - Validation passed, storing file');
         } catch (\Illuminate\Validation\ValidationException $e) {
             Log::error('ImageProperty::uploadImage - Validation failed', [
                 'errors' => $e->errors(),
@@ -94,17 +85,8 @@ class ImageProperty extends Component
         // root under S3, and only the adapter knows how to combine the two.
         $url = Storage::disk('public')->url(ltrim($path, '/'));
 
-        Log::debug('ImageProperty::uploadImage - File stored', [
-            'path' => $path,
-            'url' => $url,
-        ]);
-
         $this->currentValue = $url;
         $this->dispatchBlockPropertyUpdate($this->propertyName, $url);
-
-        Log::debug('ImageProperty::uploadImage - Dispatched updateBlockProperty event', [
-            'url' => $url,
-        ]);
 
         // Reset uploadedImage after processing
         $this->reset('uploadedImage');

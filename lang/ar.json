@@ -518,5 +518,15 @@
     "Picture for right-to-left languages": "صورة للغات التي تُكتب من اليمين",
     "Line style": "نمط الخط",
     "Dashed": "متقطع",
-    "Dotted": "منقّط"
+    "Dotted": "منقّط",
+    "Advanced": "متقدم",
+    "Settings": "الإعدادات",
+    "Colors": "الألوان",
+    "Dark Mode": "الوضع الداكن",
+    "Expand all": "فتح الكل",
+    "Collapse all": "طي الكل",
+    "Has changes": "توجد تعديلات",
+    "Put this section back to its defaults?": "إعادة إعدادات هذه المجموعة إلى القيم الافتراضية؟",
+    "Reset to defaults": "استعادة القيم الافتراضية",
+    "Hex color": "لون Hex"
 }
