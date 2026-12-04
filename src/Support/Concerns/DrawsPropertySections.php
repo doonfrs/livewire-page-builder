@@ -5,7 +5,7 @@ namespace Trinavo\LivewirePageBuilder\Support\Concerns;
 /**
  * What the builder's panel and the storefront's live edit sheet both draw: tabs of
  * collapsible sections, every field drawn once, and the state the browser needs to fold
- * sections, show fields by their conditions and count changed settings on its own
+ * sections and show fields by their conditions on its own
  * (resources/views/livewire/builder/partials/property-sections.blade.php).
  *
  * The host supplies the schemas, the values, and a key that changes on each selection.
@@ -70,16 +70,14 @@ trait DrawsPropertySections
     }
 
     /**
-     * What the browser needs to fold sections, hide fields and count changes on its own:
-     * current values, defaults, and per section each field's conditions and the stored
-     * names behind it (a spacing field is twelve).
+     * What the browser needs to fold sections and hide fields on its own: the current
+     * values, and per section each field's conditions.
      */
     protected function sectionState(array $tabs, string $class): array
     {
         $state = [
             'cls' => md5($class),
             'values' => (object) $this->sectionValues(),
-            'defaults' => [],
             'tabs' => [],
             'open' => [],
             'fields' => [],
@@ -94,37 +92,11 @@ trait DrawsPropertySections
                 }
 
                 foreach ($section['properties'] as $property) {
-                    $defaults = $this->defaultsOf($property);
-                    $state['defaults'] += $defaults;
-                    $state['fields'][$section['id']][] = ['c' => $property['conditions'] ?? [], 'p' => array_keys($defaults)];
+                    $state['fields'][$section['id']][] = ['c' => $property['conditions'] ?? []];
                 }
             }
         }
-
-        $state['defaults'] = (object) $state['defaults'];
 
         return $state;
-    }
-
-    /**
-     * The stored names and default values behind one field. A spacing field is twelve.
-     *
-     * @return array<string, mixed>
-     */
-    protected function defaultsOf(array $property): array
-    {
-        if (($property['type'] ?? null) === 'responsive-spacing') {
-            $defaults = [];
-
-            foreach ($property['fields'] ?? [] as $device => $directions) {
-                foreach ($directions as $direction => $fieldName) {
-                    $defaults[$fieldName] = $property['values'][$device][$direction] ?? null;
-                }
-            }
-
-            return $defaults;
-        }
-
-        return [$property['name'] => $property['defaultValue'] ?? null];
     }
 }

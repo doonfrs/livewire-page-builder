@@ -4,7 +4,7 @@
     Support\Concerns\DrawsPropertySections for $tabs and $state.
 
     Everything is drawn once per selection. Switching tabs, folding sections, showing or
-    hiding fields by their conditions and counting changed settings happen here in the
+    hiding fields by their conditions happen here in the
     browser, with no request; the open tab and sections are remembered per block type.
 
     Expects:
@@ -25,14 +25,12 @@
         tab: 'content',
         open: {},
         values: {},
-        defaults: {},
         tabs: {},
         fields: {},
         memory: {},
         seed(state) {
             this.cls = state.cls;
             this.values = state.values;
-            this.defaults = state.defaults;
             this.tabs = state.tabs;
             this.fields = state.fields;
             const saved = this.recall()[state.cls];
@@ -83,20 +81,8 @@
         passes(conditions) {
             return conditions.every((c) => this.matches(c.values || [], this.values[c.property]) !== !!c.not);
         },
-        {{-- Loose on purpose: empty, null and false all mean "not set", and a select stores '3' where its default says 3. --}}
-        norm(v) {
-            if (v && typeof v === 'object') {
-                const texts = v.values && typeof v.values === 'object' ? v.values : v;
-                return JSON.stringify(Object.entries(texts).filter(([, t]) => t !== null && t !== ''));
-            }
-            return [null, undefined, false, '', '0', 0].includes(v) ? '' : (v === true ? '1' : String(v));
-        },
         visibleIn(id) { return (this.fields[id] || []).some((f) => this.passes(f.c)); },
-        changedIn(id) {
-            return (this.fields[id] || []).filter((f) => this.passes(f.c) && f.p.some((n) => this.norm(this.values[n]) !== this.norm(this.defaults[n]))).length;
-        },
         tabVisible(tab) { return (this.tabs[tab] || []).some((id) => this.visibleIn(id)); },
-        tabChanged(tab) { return (this.tabs[tab] || []).some((id) => this.changedIn(id) > 0); },
     }"
     x-on:pb-value="set($event.detail.name, $event.detail.value)"
     {{-- Livewire widgets in the builder announce their changes to the whole page... --}}
@@ -113,7 +99,6 @@
                     class="flex flex-1 items-center justify-center gap-1.5 border-b-2 px-2 py-2 text-xs font-medium transition-colors">
                     <x-dynamic-component :component="$tab['icon']" class="w-4 h-4 shrink-0" />
                     <span class="truncate">{{ $tab['label'] }}</span>
-                    <span x-cloak x-show="tabChanged(@js($tabKey))" class="size-1.5 shrink-0 rounded-full bg-blue-500" title="{{ __('Has changes') }}"></span>
                 </button>
             @endforeach
         </div>
@@ -145,9 +130,6 @@
                                 class="flex w-full min-w-0 items-center gap-2 px-3 py-2.5 text-start text-xs font-semibold uppercase tracking-wider text-gray-600 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-700/40">
                                 <x-dynamic-component :component="$section['icon']" class="w-4 h-4 shrink-0 text-gray-400" />
                                 <span class="min-w-0 flex-1 truncate">{{ $section['label'] }}</span>
-                                <span x-cloak x-show="changedIn(@js($section['id'])) > 0" x-text="changedIn(@js($section['id']))"
-                                    title="{{ __('Has changes') }}"
-                                    class="shrink-0 rounded-full bg-blue-100 px-1.5 text-[0.65rem] font-medium normal-case tracking-normal text-blue-700 dark:bg-blue-900/50 dark:text-blue-300"></span>
                                 <span class="shrink-0 text-gray-400 transition-transform" :class="open[@js($section['id'])] ? 'rotate-180' : ''">
                                     <x-heroicon-o-chevron-down class="w-4 h-4" />
                                 </span>

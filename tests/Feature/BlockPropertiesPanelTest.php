@@ -59,6 +59,9 @@ class BlockPropertiesPanelTest extends TestCase
         $this->assertStringNotContainsString('wire:click="setTab', $html);
         $this->assertStringNotContainsString('wire:click="toggleSection', $html);
         $this->assertStringNotContainsString('wire:click="expandAll', $html);
+        // No change count: it compared against the code's defaults, so an untouched theme
+        // block showed changes.
+        $this->assertStringNotContainsString('changedIn(', $html);
     }
 
     #[Test]
@@ -84,7 +87,7 @@ class BlockPropertiesPanelTest extends TestCase
         $state = $component->viewData('state');
 
         $component->assertSeeHtml('x-show="passes(');
-        $fancyNote = collect($state['fields']['content.look'])->firstWhere('p', ['fancyNote']);
+        $fancyNote = $state['fields']['content.look'][1]; // mode, fancyNote, ...
         $this->assertSame([['property' => 'mode', 'values' => ['fancy'], 'not' => false]], $fancyNote['c']);
         $this->assertSame('plain', $state['values']->mode);
 
@@ -177,31 +180,6 @@ class BlockPropertiesPanelTest extends TestCase
         $component->dispatch('block-selected', blockId: 'block-2', properties: [], blockClass: md5(PlainBlock::class), blockAlias: 'plain')
             ->assertSet('selection', 2)
             ->assertSeeHtml('wire:key="pb-body-2"');
-    }
-
-    #[Test]
-    public function the_browser_gets_what_it_needs_to_count_changed_settings(): void
-    {
-        $state = $this->select(properties: ['heading' => 'Changed'])->viewData('state');
-
-        $this->assertSame('Changed', $state['values']->heading);
-        $this->assertSame('Hello', $state['defaults']->heading);
-        $this->assertSame([['c' => [], 'p' => ['heading']]], $state['fields']['content.general']);
-    }
-
-    /*
-     * A spacing field is twelve stored values; it counts as changed when any of them is.
-     */
-    #[Test]
-    public function a_spacing_field_lists_every_value_behind_it(): void
-    {
-        $state = $this->select()->viewData('state');
-
-        $padding = $state['fields']['advanced.padding'][0]['p'];
-        $this->assertGreaterThan(1, count($padding));
-        foreach ($padding as $name) {
-            $this->assertTrue(property_exists($state['defaults'], $name), $name);
-        }
     }
 
     #[Test]

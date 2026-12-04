@@ -61,7 +61,7 @@ class LiveEditConditionsTest extends TestCase
             ->assertSeeHtml('x-show="passes(');
 
         $state = $component->viewData('state');
-        $fancyNote = collect($state['fields']['content.look'])->firstWhere('p', ['fancyNote']);
+        $fancyNote = $state['fields']['content.look'][1]; // mode, fancyNote, ...
         $this->assertSame('mode', $fancyNote['c'][0]['property']);
         $this->assertSame('plain', $state['values']->mode);
     }
