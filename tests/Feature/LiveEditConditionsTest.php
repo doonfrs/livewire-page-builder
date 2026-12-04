@@ -115,6 +115,7 @@ class LiveEditConditionsTest extends TestCase
         $this->assertStringContainsString('x-on:pointerdown="startDrag($event)"', $html);
         $this->assertStringContainsString('x-on:dblclick="dock()"', $html);
         $this->assertStringContainsString('data-pb-sheet-dock', $html);
+        $this->assertStringContainsString('data-pb-search-toggle', $html);
         $this->assertStringContainsString("matchMedia('(min-width: 640px)')", $html);
         $this->assertStringContainsString("floating() ? 'bg-transparent' : 'bg-black/40'", $html);
         $this->assertStringNotContainsString('wire:click="startDrag', $html);

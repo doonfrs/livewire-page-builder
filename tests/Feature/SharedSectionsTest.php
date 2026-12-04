@@ -97,9 +97,12 @@ class SharedSectionsTest extends TestCase
     {
         $html = $this->select()->html();
 
-        $this->assertStringContainsString('x-model="query"', $html);
-        $this->assertStringNotContainsString('wire:model="query"', $html);
-        $this->assertStringNotContainsString('wire:model.live="query"', $html);
+        // An icon in the header that unfolds a box; the box only tells the fields below.
+        $this->assertStringContainsString('data-pb-search-toggle', $html);
+        $this->assertStringContainsString("\$dispatch('pb-search', { query: q })", $html);
+        $this->assertStringContainsString("x-on:blur=\"if (q.trim() === '') open = false\"", $html);
+        $this->assertStringNotContainsString('wire:model="q"', $html);
+        $this->assertStringNotContainsString('wire:model.live="q"', $html);
     }
 }
 

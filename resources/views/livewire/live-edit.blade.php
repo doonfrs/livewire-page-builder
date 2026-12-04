@@ -140,6 +140,7 @@
                         @endif
                     </div>
                     <div class="flex shrink-0 items-center gap-1">
+                    <x-page-builder::property-search class="text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-100" />
                     <button type="button" x-cloak x-show="floating()" x-on:click="dock()" data-pb-sheet-dock
                         class="btn btn-ghost btn-xs btn-circle text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-100"
                         title="{{ __('Dock to the bottom') }}">

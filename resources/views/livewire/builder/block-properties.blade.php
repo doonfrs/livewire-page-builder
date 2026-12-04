@@ -25,10 +25,13 @@
                 {{ $blockLabel ?? __('No block selected') }}
             </span>
         </div>
-        <button type="button" class="shrink-0 p-1 rounded hover:bg-white/10 transition-colors"
-            x-on:click="$dispatch('close-properties-panel')" title="{{ __('Close') }}">
-            <x-heroicon-o-x-mark class="w-6 h-6" />
-        </button>
+        <div class="flex shrink-0 items-center gap-1">
+            <x-page-builder::property-search class="hover:bg-white/10" />
+            <button type="button" class="shrink-0 p-1 rounded hover:bg-white/10 transition-colors"
+                x-on:click="$dispatch('close-properties-panel')" title="{{ __('Close') }}">
+                <x-heroicon-o-x-mark class="w-6 h-6" />
+            </button>
+        </div>
     </div>
 
     <div class="relative flex min-h-0 flex-1 flex-col">

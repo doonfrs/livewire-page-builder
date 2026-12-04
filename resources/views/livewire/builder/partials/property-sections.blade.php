@@ -18,7 +18,8 @@
                        its tabs are the way in, and folding was one more thing to manage)
 --}}
 @php($collapsible = $collapsible ?? true)
-{{-- A search box once there is something to look for: a products grid has 200 fields. --}}
+{{-- A search once there is something to look for: a products grid has 200 fields. Its box
+     is <x-page-builder::property-search> in the host's header. --}}
 @php($searchable = collect($tabs)->sum(fn ($tab) => collect($tab['sections'])->sum(fn ($section) => count($section['properties']))) > 8)
 <div class="flex min-h-0 flex-1 flex-col"
     x-data="{
@@ -31,8 +32,10 @@
         fields: {},
         memory: {},
         query: '',
+        host() { return this.$root.closest('[data-pb-palette]'); },
         seed(state) {
             this.query = '';
+            window.dispatchEvent(new CustomEvent('pb-search-state', { detail: { host: this.host(), available: !! state.searchable } }));
             this.cls = state.cls;
             this.values = state.values;
             this.tabs = state.tabs;
@@ -98,22 +101,11 @@
         found() { return Object.keys(this.tabs).some((tab) => this.tabVisible(tab)); },
     }"
     x-on:pb-value="set($event.detail.name, $event.detail.value)"
+    x-on:pb-search.window="if (host()?.contains($event.target)) query = $event.detail.query"
     {{-- Livewire widgets in the builder announce their changes to the whole page... --}}
     x-on:update-block-property.camel.window="received($event.detail)"
     {{-- ...and the live edit sheet echoes the ones addressed to it. --}}
     x-on:pb-sheet-value.window="set($event.detail.name, $event.detail.value)">
-    @if ($searchable)
-        <div class="shrink-0 border-b border-gray-200 bg-white px-3 py-2 dark:border-gray-700 dark:bg-gray-800">
-            {{-- Plain Tailwind like the fields: the builder's own page loads no daisyUI. --}}
-            <label class="flex w-full items-center gap-2 rounded border border-gray-300 px-2 focus-within:border-blue-400 focus-within:ring-2 focus-within:ring-blue-200 dark:border-gray-700 dark:bg-gray-800">
-                <x-heroicon-o-magnifying-glass class="w-4 h-4 shrink-0 text-gray-400" />
-                <input type="search" x-model="query" data-pb-search placeholder="{{ __('Search settings') }}"
-                    x-on:keydown.escape.stop="query = ''" autocomplete="off"
-                    class="min-w-0 grow border-0 bg-transparent py-1.5 text-xs focus:outline-none focus:ring-0 dark:text-gray-200" />
-            </label>
-        </div>
-    @endif
-
     @if (count($tabs) > 1)
         <div wire:key="pb-tabs-{{ $selection }}" x-show="!searching()" class="shrink-0 flex border-b border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800" role="tablist">
             @foreach ($tabs as $tabKey => $tab)
@@ -132,7 +124,7 @@
     <div class="min-h-0 flex-1 overflow-y-auto {{ $scrollClass ?? '' }}">
         <div wire:key="pb-body-{{ $selection }}">
             {{-- Seeds the script above; a new selection brings a new key, so this runs again. --}}
-            <div hidden x-init="seed(@js($state))"></div>
+            <div hidden x-init="seed(@js($state + ['searchable' => $searchable]))"></div>
 
             <div x-cloak x-show="searching() && !found()" data-pb-search-empty
                 class="p-6 text-center text-xs text-gray-500 dark:text-gray-400">{{ __('No settings match your search') }}</div>
@@ -166,7 +158,6 @@
                         @else
                             {{-- A heading only: the tab is the way in. One section needs none,
                                  except in a search, which lists every tab's. --}}
-                            {{-- A heading only: the tab is the way in, and one section needs none. --}}
                             <div data-pb-section-heading="{{ $section['id'] }}"
                                 @if (count($tab['sections']) === 1) x-cloak x-show="searching()" @endif
                                 class="flex items-center gap-2 px-3 pb-1 pt-3 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
