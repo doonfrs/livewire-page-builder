@@ -11,6 +11,7 @@ use Trinavo\LivewirePageBuilder\Support\Properties\CheckboxProperty;
 use Trinavo\LivewirePageBuilder\Support\Properties\ColorProperty;
 use Trinavo\LivewirePageBuilder\Support\Properties\FlexibleSizeProperty;
 use Trinavo\LivewirePageBuilder\Support\Properties\ImageProperty;
+use Trinavo\LivewirePageBuilder\Support\Properties\PropertyConditions;
 use Trinavo\LivewirePageBuilder\Support\Properties\PropertySection;
 use Trinavo\LivewirePageBuilder\Support\Properties\ResponsiveSpacingProperty;
 use Trinavo\LivewirePageBuilder\Support\Properties\SelectProperty;
@@ -343,37 +344,60 @@ abstract class Block extends Component
     }
 
     /**
+     * The sections of shared properties every block gets, in the order the panel lists
+     * them within each tab: how the block looks on Style, how it sits on the page on
+     * Advanced. A block drops the ones it has no use for with sharedSections().
+     */
+    public const SHARED_SECTIONS = [
+        'colors', 'background', 'typography', 'border', 'shadow', 'effects', 'dark_mode',
+        'spacing', 'size', 'visibility', 'position', 'transform', 'performance',
+    ];
+
+    /**
+     * The shared sections this block shows, from SHARED_SECTIONS. Null (the default) is
+     * all of them; a Spacer has no text to size, so it can leave out 'typography'.
+     *
+     * @return array<int, string>|null
+     */
+    protected function sharedSections(): ?array
+    {
+        return null;
+    }
+
+    /**
      * Get the shared properties for the block in the page builder UI.
      *
-     * Each provider lands on the panel tab it belongs to: how the block looks on Style,
-     * how it sits on the page on Advanced. A provider (or a block overriding one) that
-     * names a tab itself keeps it.
+     * Each section's provider (get*Properties(), overridable one by one) lands on the tab
+     * it belongs to; a provider, or a block overriding one, that names a tab itself keeps
+     * it.
      */
     public function getSharedProperties(): array
     {
-        // In the order the panel lists them within each tab.
         $providers = [
-            [Tab::ADVANCED, $this->getResponsiveProperties()],
-            [Tab::ADVANCED, $this->getVisibilityProperties()],
-            [Tab::ADVANCED, $this->getSpacingProperties()],
-            [Tab::STYLE, $this->getStyleProperties()],
-            [Tab::STYLE, $this->getTypographyProperties()],
-            [Tab::STYLE, $this->getTextProperties()],
-            [Tab::STYLE, $this->getThemeProperties()],
-            [Tab::STYLE, $this->getBackgroundImageProperties()],
-            [Tab::STYLE, $this->getBorderProperties()],
-            [Tab::STYLE, $this->getBoxShadowProperties()],
-            [Tab::STYLE, $this->getBackdropFilterProperties()],
-            [Tab::STYLE, $this->getFilterProperties()],
-            [Tab::ADVANCED, $this->getLayoutProperties()],
-            [Tab::ADVANCED, $this->getTransformProperties()],
-            [Tab::ADVANCED, $this->getPerformanceProperties()],
+            'colors' => [Tab::STYLE, fn () => $this->getStyleProperties()],
+            'background' => [Tab::STYLE, fn () => $this->getBackgroundImageProperties()],
+            'typography' => [Tab::STYLE, fn () => [...$this->getTextProperties(), ...$this->getTypographyProperties()]],
+            'border' => [Tab::STYLE, fn () => $this->getBorderProperties()],
+            'shadow' => [Tab::STYLE, fn () => $this->getBoxShadowProperties()],
+            'effects' => [Tab::STYLE, fn () => [...$this->getFilterProperties(), ...$this->getBackdropFilterProperties()]],
+            'dark_mode' => [Tab::STYLE, fn () => $this->getThemeProperties()],
+            'spacing' => [Tab::ADVANCED, fn () => $this->getSpacingProperties()],
+            'size' => [Tab::ADVANCED, fn () => $this->getResponsiveProperties()],
+            'visibility' => [Tab::ADVANCED, fn () => $this->getVisibilityProperties()],
+            'position' => [Tab::ADVANCED, fn () => $this->getLayoutProperties()],
+            'transform' => [Tab::ADVANCED, fn () => $this->getTransformProperties()],
+            'performance' => [Tab::ADVANCED, fn () => $this->getPerformanceProperties()],
         ];
 
+        $wanted = $this->sharedSections();
         $properties = [];
 
-        foreach ($providers as [$tab, $provided]) {
-            foreach (self::flattenProperties($provided) as $property) {
+        foreach ($providers as $section => [$tab, $provide]) {
+            if ($wanted !== null && ! in_array($section, $wanted, true)) {
+                continue;
+            }
+
+            foreach (self::flattenProperties($provide()) as $property) {
                 $property->tab ??= $tab;
                 $properties[] = $property;
             }
@@ -408,7 +432,7 @@ abstract class Block extends Component
     }
 
     /**
-     * Get responsive properties (grid sizes)
+     * Size: width, height and minimum height per device.
      */
     protected function getResponsiveProperties(): array
     {
@@ -417,117 +441,158 @@ abstract class Block extends Component
         $minHeights = $this->getPageBuilderMinHeightList();
 
         return [
-            (new FlexibleSizeProperty('mobileWidth', __('Mobile'), $widths, allowCustom: true, unit: 'px', defaultValue: $this->mobileWidth))
-                ->setGroup('width', __('Width'), 3, 'heroicon-o-device-phone-mobile'),
-            (new FlexibleSizeProperty('tabletWidth', __('Tablet'), $widths, allowCustom: true, unit: 'px', defaultValue: $this->tabletWidth))
-                ->setGroup('width', __('Width'), 3, 'heroicon-o-device-tablet'),
-            (new FlexibleSizeProperty('desktopWidth', __('Desktop'), $widths, allowCustom: true, unit: 'px', defaultValue: $this->desktopWidth))
-                ->setGroup('width', __('Width'), 3, 'heroicon-o-computer-desktop'),
-
-            (new FlexibleSizeProperty('mobileHeight', __('Mobile'), $heights, allowCustom: true, unit: 'px', defaultValue: $this->mobileHeight))
-                ->setGroup('height', __('Height'), 3, 'heroicon-o-device-phone-mobile'),
-            (new FlexibleSizeProperty('tabletHeight', __('Tablet'), $heights, allowCustom: true, unit: 'px', defaultValue: $this->tabletHeight))
-                ->setGroup('height', __('Height'), 3, 'heroicon-o-device-tablet'),
-            (new FlexibleSizeProperty('desktopHeight', __('Desktop'), $heights, allowCustom: true, unit: 'px', defaultValue: $this->desktopHeight))
-                ->setGroup('height', __('Height'), 3, 'heroicon-o-computer-desktop'),
-
-            (new FlexibleSizeProperty('mobileMinHeight', __('Mobile'), $minHeights, allowCustom: true, unit: 'px', defaultValue: $this->mobileMinHeight))
-                ->setGroup('min_height', __('Min Height'), 3, 'heroicon-o-device-phone-mobile'),
-            (new FlexibleSizeProperty('tabletMinHeight', __('Tablet'), $minHeights, allowCustom: true, unit: 'px', defaultValue: $this->tabletMinHeight))
-                ->setGroup('min_height', __('Min Height'), 3, 'heroicon-o-device-tablet'),
-            (new FlexibleSizeProperty('desktopMinHeight', __('Desktop'), $minHeights, allowCustom: true, unit: 'px', defaultValue: $this->desktopMinHeight))
-                ->setGroup('min_height', __('Min Height'), 3, 'heroicon-o-computer-desktop'),
+            PropertySection::make('size', __('Size'))->icon('heroicon-o-arrows-pointing-out')->schema([
+                PropertySection::make('width', __('Width'))->columns(3)->schema([
+                    new FlexibleSizeProperty('mobileWidth', __('Mobile'), $widths, allowCustom: true, unit: 'px', defaultValue: $this->mobileWidth),
+                    new FlexibleSizeProperty('tabletWidth', __('Tablet'), $widths, allowCustom: true, unit: 'px', defaultValue: $this->tabletWidth),
+                    new FlexibleSizeProperty('desktopWidth', __('Desktop'), $widths, allowCustom: true, unit: 'px', defaultValue: $this->desktopWidth),
+                ]),
+                PropertySection::make('height', __('Height'))->columns(3)->schema([
+                    new FlexibleSizeProperty('mobileHeight', __('Mobile'), $heights, allowCustom: true, unit: 'px', defaultValue: $this->mobileHeight),
+                    new FlexibleSizeProperty('tabletHeight', __('Tablet'), $heights, allowCustom: true, unit: 'px', defaultValue: $this->tabletHeight),
+                    new FlexibleSizeProperty('desktopHeight', __('Desktop'), $heights, allowCustom: true, unit: 'px', defaultValue: $this->desktopHeight),
+                ]),
+                PropertySection::make('min_height', __('Min Height'))->columns(3)->schema([
+                    new FlexibleSizeProperty('mobileMinHeight', __('Mobile'), $minHeights, allowCustom: true, unit: 'px', defaultValue: $this->mobileMinHeight),
+                    new FlexibleSizeProperty('tabletMinHeight', __('Tablet'), $minHeights, allowCustom: true, unit: 'px', defaultValue: $this->tabletMinHeight),
+                    new FlexibleSizeProperty('desktopMinHeight', __('Desktop'), $minHeights, allowCustom: true, unit: 'px', defaultValue: $this->desktopMinHeight),
+                ]),
+            ]),
         ];
     }
 
     /**
-     * Get visibility properties
+     * Visibility: hide the block on some devices.
      */
     protected function getVisibilityProperties(): array
     {
         return [
-            (new CheckboxProperty('hiddenMobile', __('Mobile'), defaultValue: $this->hiddenMobile))
-                ->setGroup('hide', __('Hide'), 3, 'heroicon-o-eye'),
-            (new CheckboxProperty('hiddenTablet', __('Tablet'), defaultValue: $this->hiddenTablet))
-                ->setGroup('hide', __('Hide'), 3, 'heroicon-o-eye'),
-            (new CheckboxProperty('hiddenDesktop', __('Desktop'), defaultValue: $this->hiddenDesktop))
-                ->setGroup('hide', __('Hide'), 3, 'heroicon-o-eye'),
+            PropertySection::make('visibility', __('Visibility'))->icon('heroicon-o-eye')->schema([
+                PropertySection::make('hide', __('Hide on'))->columns(3)->schema([
+                    new CheckboxProperty('hiddenMobile', __('Mobile'), defaultValue: $this->hiddenMobile),
+                    new CheckboxProperty('hiddenTablet', __('Tablet'), defaultValue: $this->hiddenTablet),
+                    new CheckboxProperty('hiddenDesktop', __('Desktop'), defaultValue: $this->hiddenDesktop),
+                ]),
+            ]),
         ];
     }
 
     protected function getPerformanceProperties(): array
     {
         return [
-            (new SelectProperty('lazyLoad', __('Lazy Load'), [
-                'disabled' => __('Disabled'),
-                'on' => __('On Scroll'),
-                'on-load' => __('On Load'),
-            ], $this->lazyLoad))
-                ->setGroup('performance', __('Performance'), 1, 'heroicon-o-bolt'),
+            PropertySection::make('performance', __('Performance'))->icon('heroicon-o-bolt')->schema([
+                new SelectProperty('lazyLoad', __('Lazy Load'), [
+                    'disabled' => __('Disabled'),
+                    'on' => __('On Scroll'),
+                    'on-load' => __('On Load'),
+                ], $this->lazyLoad),
+            ]),
         ];
     }
 
     /**
-     * Get spacing properties (padding and margin)
+     * Spacing: padding and margin, per device.
      */
     protected function getSpacingProperties(): array
     {
-        $paddingValues = [
-            'desktop' => [
-                'top' => $this->desktopPaddingTop,
-                'right' => $this->desktopPaddingRight,
-                'bottom' => $this->desktopPaddingBottom,
-                'left' => $this->desktopPaddingLeft,
-            ],
-            'tablet' => [
-                'top' => $this->tabletPaddingTop,
-                'right' => $this->tabletPaddingRight,
-                'bottom' => $this->tabletPaddingBottom,
-                'left' => $this->tabletPaddingLeft,
-            ],
-            'mobile' => [
-                'top' => $this->mobilePaddingTop,
-                'right' => $this->mobilePaddingRight,
-                'bottom' => $this->mobilePaddingBottom,
-                'left' => $this->mobilePaddingLeft,
-            ],
-        ];
+        $paddingValues = [];
+        $marginValues = [];
 
-        $marginValues = [
-            'desktop' => [
-                'top' => $this->desktopMarginTop,
-                'right' => $this->desktopMarginRight,
-                'bottom' => $this->desktopMarginBottom,
-                'left' => $this->desktopMarginLeft,
-            ],
-            'tablet' => [
-                'top' => $this->tabletMarginTop,
-                'right' => $this->tabletMarginRight,
-                'bottom' => $this->tabletMarginBottom,
-                'left' => $this->tabletMarginLeft,
-            ],
-            'mobile' => [
-                'top' => $this->mobileMarginTop,
-                'right' => $this->mobileMarginRight,
-                'bottom' => $this->mobileMarginBottom,
-                'left' => $this->mobileMarginLeft,
-            ],
-        ];
+        foreach (['desktop', 'tablet', 'mobile'] as $device) {
+            foreach (['top', 'right', 'bottom', 'left'] as $side) {
+                $paddingValues[$device][$side] = $this->{$device.'Padding'.ucfirst($side)};
+                $marginValues[$device][$side] = $this->{$device.'Margin'.ucfirst($side)};
+            }
+        }
 
         return [
-            (new ResponsiveSpacingProperty('padding', __('Padding'), $paddingValues))
-                ->setGroup('padding', __('Padding'), 1, 'heroicon-o-arrows-pointing-out'),
-            (new ResponsiveSpacingProperty('margin', __('Margin'), $marginValues))
-                ->setGroup('margin', __('Margin'), 1, 'heroicon-o-arrows-right-left'),
+            PropertySection::make('spacing', __('Spacing'))->icon('heroicon-o-arrows-pointing-out')->schema([
+                new ResponsiveSpacingProperty('padding', __('Padding'), $paddingValues),
+                new ResponsiveSpacingProperty('margin', __('Margin'), $marginValues),
+            ]),
         ];
     }
 
     /**
-     * Get style properties (colors)
+     * Colors: the block's text and background. They join the Style tab's leading Colors
+     * section, after any colours of the block's own.
      */
     protected function getStyleProperties(): array
     {
-        $gradientDirections = [
+        return [
+            PropertySection::make('general', __('Colors'))->schema([
+                PropertySection::make('base', '')->columns(2)->schema([
+                    new ColorProperty('textColor', __('Text Color'), defaultValue: $this->textColor),
+                    new ColorProperty('backgroundColor', __('Background Color'), defaultValue: $this->backgroundColor),
+                ]),
+            ]),
+        ];
+    }
+
+    /**
+     * Theme: force the dark theme on this block.
+     */
+    protected function getThemeProperties(): array
+    {
+        return [
+            PropertySection::make('dark_mode', __('Dark Mode'))->icon('heroicon-o-moon')->schema([
+                new CheckboxProperty(name: 'forceDarkMode', label: __('Force Dark Mode'), defaultValue: $this->forceDarkMode),
+            ]),
+        ];
+    }
+
+    /**
+     * Background: an image (its options shown once one is picked) and a gradient.
+     */
+    protected function getBackgroundImageProperties(): array
+    {
+        return [
+            PropertySection::make('background', __('Background'))->icon('heroicon-o-photo')->schema([
+                new ImageProperty('backgroundImage', __('Image'), defaultValue: $this->backgroundImage),
+                PropertySection::make('image_options', __('Image options'))
+                    ->columns(3)
+                    ->visibleWhen('backgroundImage', PropertyConditions::FILLED)
+                    ->schema([
+                        new SelectProperty('backgroundPosition', __('Position'), [
+                            'center' => __('Center'),
+                            'top' => __('Top'),
+                            'right' => __('Right'),
+                            'bottom' => __('Bottom'),
+                            'left' => __('Left'),
+                            'top-left' => __('Top Left'),
+                            'top-right' => __('Top Right'),
+                            'bottom-left' => __('Bottom Left'),
+                            'bottom-right' => __('Bottom Right'),
+                            '50% 80%' => __('Lower middle'),
+                        ], defaultValue: $this->backgroundPosition),
+                        new SelectProperty('backgroundSize', __('Size'), [
+                            'cover' => __('Cover'),
+                            'contain' => __('Contain'),
+                            'auto' => __('Auto'),
+                            '100%' => '100%',
+                        ], defaultValue: $this->backgroundSize),
+                        new SelectProperty('backgroundRepeat', __('Repeat'), [
+                            'no-repeat' => __('No Repeat'),
+                            'repeat' => __('Repeat'),
+                            'repeat-x' => __('Repeat X'),
+                            'repeat-y' => __('Repeat Y'),
+                        ], defaultValue: $this->backgroundRepeat),
+                    ]),
+                PropertySection::make('gradient', __('Background Gradient'))->columns(3)->schema([
+                    new ColorProperty('backgroundGradientFrom', __('From'), defaultValue: $this->backgroundGradientFrom),
+                    new ColorProperty('backgroundGradientTo', __('To'), defaultValue: $this->backgroundGradientTo),
+                    new SelectProperty('backgroundGradientDirection', __('Direction'), $this->gradientDirections(), defaultValue: $this->backgroundGradientDirection),
+                ]),
+            ]),
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function gradientDirections(): array
+    {
+        return [
             'to-t' => __('To Top'),
             'to-tr' => __('To Top Right'),
             'to-r' => __('To Right'),
@@ -537,82 +602,10 @@ abstract class Block extends Component
             'to-l' => __('To Left'),
             'to-tl' => __('To Top Left'),
         ];
-
-        return [
-            (new ColorProperty('textColor', __('Text Color'), defaultValue: $this->textColor))
-                ->setGroup('color', __('Color'), 2, 'heroicon-o-swatch'),
-            (new ColorProperty('backgroundColor', __('Background Color'), defaultValue: $this->backgroundColor))
-                ->setGroup('color', __('Color'), 2, 'heroicon-o-swatch'),
-
-            // Background gradient
-            (new ColorProperty('backgroundGradientFrom', __('From'), defaultValue: $this->backgroundGradientFrom))
-                ->setGroup('bg_gradient', __('Background Gradient'), 3, 'heroicon-o-paint-brush'),
-            (new ColorProperty('backgroundGradientTo', __('To'), defaultValue: $this->backgroundGradientTo))
-                ->setGroup('bg_gradient', __('Background Gradient'), 3, 'heroicon-o-paint-brush'),
-            (new SelectProperty('backgroundGradientDirection', __('Direction'), $gradientDirections, defaultValue: $this->backgroundGradientDirection))
-                ->setGroup('bg_gradient', __('Background Gradient'), 3, 'heroicon-o-paint-brush'),
-
-            // Text gradient
-            (new ColorProperty('textGradientFrom', __('From'), defaultValue: $this->textGradientFrom))
-                ->setGroup('text_gradient', __('Text Gradient'), 3, 'heroicon-o-paint-brush'),
-            (new ColorProperty('textGradientTo', __('To'), defaultValue: $this->textGradientTo))
-                ->setGroup('text_gradient', __('Text Gradient'), 3, 'heroicon-o-paint-brush'),
-            (new SelectProperty('textGradientDirection', __('Direction'), $gradientDirections, defaultValue: $this->textGradientDirection))
-                ->setGroup('text_gradient', __('Text Gradient'), 3, 'heroicon-o-paint-brush'),
-        ];
     }
 
     /**
-     * Get theme properties
-     */
-    protected function getThemeProperties(): array
-    {
-        return [
-            (new CheckboxProperty(name: 'forceDarkMode', label: __('Force Dark Mode'), defaultValue: $this->forceDarkMode))
-                ->setGroup('dark_mode', __('Dark Mode'), 1, 'heroicon-o-moon'),
-        ];
-    }
-
-    /**
-     * Get background image properties
-     */
-    protected function getBackgroundImageProperties(): array
-    {
-        return [
-            (new ImageProperty('backgroundImage', __('Image'), defaultValue: $this->backgroundImage))
-                ->setGroup('background_image', __('Background Image'), 1, 'heroicon-o-photo'),
-            (new SelectProperty('backgroundPosition', __('Position'), [
-                'center' => __('Center'),
-                'top' => __('Top'),
-                'right' => __('Right'),
-                'bottom' => __('Bottom'),
-                'left' => __('Left'),
-                'top-left' => __('Top Left'),
-                'top-right' => __('Top Right'),
-                'bottom-left' => __('Bottom Left'),
-                'bottom-right' => __('Bottom Right'),
-                '50% 80%' => __('Lower middle'),
-            ], defaultValue: $this->backgroundPosition))
-                ->setGroup('backgroundImageOptions', __('Background Image Options'), 2, 'heroicon-o-photo'),
-            (new SelectProperty('backgroundSize', __('Size'), [
-                'cover' => __('Cover'),
-                'contain' => __('Contain'),
-                'auto' => __('Auto'),
-                '100%' => '100%',
-            ], defaultValue: $this->backgroundSize))
-                ->setGroup('backgroundImageOptions', __('Background Image Options'), 2, 'heroicon-o-photo'),
-            (new SelectProperty('backgroundRepeat', __('Repeat'), [
-                'no-repeat' => __('No Repeat'),
-                'repeat' => __('Repeat'),
-                'repeat-x' => __('Repeat X'),
-                'repeat-y' => __('Repeat Y'),
-            ], defaultValue: $this->backgroundRepeat))
-                ->setGroup('backgroundImageOptions', __('Background Image Options'), 2, 'heroicon-o-photo'),
-        ];
-    }
-
-    /**
-     * Get border properties (width, color, radius)
+     * Border: width and line style, colour, and corners, each for all sides or one.
      */
     protected function getBorderProperties(): array
     {
@@ -620,248 +613,197 @@ abstract class Block extends Component
         $borderRadiusOptions = $this->getBorderRadiusList();
 
         return [
-            // Border Width - All sides or individual
-            (new SelectProperty('borderTopWidth', __('Top'), $borderWidths, defaultValue: $this->borderTopWidth))
-                ->setGroup('border_width', __('Border Width'), 4, 'heroicon-o-square-3-stack-3d'),
-            (new SelectProperty('borderRightWidth', __('Right'), $borderWidths, defaultValue: $this->borderRightWidth))
-                ->setGroup('border_width', __('Border Width'), 4, 'heroicon-o-square-3-stack-3d'),
-            (new SelectProperty('borderBottomWidth', __('Bottom'), $borderWidths, defaultValue: $this->borderBottomWidth))
-                ->setGroup('border_width', __('Border Width'), 4, 'heroicon-o-square-3-stack-3d'),
-            (new SelectProperty('borderLeftWidth', __('Left'), $borderWidths, defaultValue: $this->borderLeftWidth))
-                ->setGroup('border_width', __('Border Width'), 4, 'heroicon-o-square-3-stack-3d'),
-            (new SelectProperty('borderStartWidth', __('Start side'), $borderWidths, defaultValue: $this->borderStartWidth))
-                ->setGroup('border_width', __('Border Width'), 4, 'heroicon-o-square-3-stack-3d'),
-            (new SelectProperty('borderEndWidth', __('End side'), $borderWidths, defaultValue: $this->borderEndWidth))
-                ->setGroup('border_width', __('Border Width'), 4, 'heroicon-o-square-3-stack-3d'),
-            (new SelectProperty('borderWidth', __('All'), $borderWidths, defaultValue: $this->borderWidth))
-                ->setGroup('border_width', __('Border Width'), 4, 'heroicon-o-square-3-stack-3d'),
-            (new SelectProperty('borderStyle', __('Line style'), ['' => __('Solid'), 'dashed' => __('Dashed'), 'dotted' => __('Dotted')], defaultValue: $this->borderStyle))
-                ->setGroup('border_width', __('Border Width'), 4, 'heroicon-o-square-3-stack-3d'),
-
-            // Border Color - All sides or individual
-            (new ColorProperty('borderTopColor', __('Top'), defaultValue: $this->borderTopColor))
-                ->setGroup('border_color', __('Border Color'), 4, 'heroicon-o-swatch'),
-            (new ColorProperty('borderRightColor', __('Right'), defaultValue: $this->borderRightColor))
-                ->setGroup('border_color', __('Border Color'), 4, 'heroicon-o-swatch'),
-            (new ColorProperty('borderBottomColor', __('Bottom'), defaultValue: $this->borderBottomColor))
-                ->setGroup('border_color', __('Border Color'), 4, 'heroicon-o-swatch'),
-            (new ColorProperty('borderLeftColor', __('Left'), defaultValue: $this->borderLeftColor))
-                ->setGroup('border_color', __('Border Color'), 4, 'heroicon-o-swatch'),
-            (new ColorProperty('borderStartColor', __('Start side'), defaultValue: $this->borderStartColor))
-                ->setGroup('border_color', __('Border Color'), 4, 'heroicon-o-swatch'),
-            (new ColorProperty('borderEndColor', __('End side'), defaultValue: $this->borderEndColor))
-                ->setGroup('border_color', __('Border Color'), 4, 'heroicon-o-swatch'),
-            (new ColorProperty('borderColor', __('All'), defaultValue: $this->borderColor))
-                ->setGroup('border_color', __('Border Color'), 4, 'heroicon-o-swatch'),
-
-            // Border Radius - All corners or individual
-            (new SelectProperty('borderTopLeftRadius', __('Top Left'), $borderRadiusOptions, defaultValue: $this->borderTopLeftRadius))
-                ->setGroup('border_radius', __('Border Radius'), 4, 'heroicon-o-square-2-stack'),
-            (new SelectProperty('borderTopRightRadius', __('Top Right'), $borderRadiusOptions, defaultValue: $this->borderTopRightRadius))
-                ->setGroup('border_radius', __('Border Radius'), 4, 'heroicon-o-square-2-stack'),
-            (new SelectProperty('borderBottomRightRadius', __('Bottom Right'), $borderRadiusOptions, defaultValue: $this->borderBottomRightRadius))
-                ->setGroup('border_radius', __('Border Radius'), 4, 'heroicon-o-square-2-stack'),
-            (new SelectProperty('borderBottomLeftRadius', __('Bottom Left'), $borderRadiusOptions, defaultValue: $this->borderBottomLeftRadius))
-                ->setGroup('border_radius', __('Border Radius'), 4, 'heroicon-o-square-2-stack'),
-            (new SelectProperty('borderRadius', __('All'), $borderRadiusOptions, defaultValue: $this->borderRadius))
-                ->setGroup('border_radius', __('Border Radius'), 4, 'heroicon-o-square-2-stack'),
-
+            PropertySection::make('border', __('Border'))->icon('heroicon-o-stop')->schema([
+                PropertySection::make('width', __('Border Width'))->columns(4)->schema([
+                    new SelectProperty('borderWidth', __('All'), $borderWidths, defaultValue: $this->borderWidth),
+                    new SelectProperty('borderTopWidth', __('Top'), $borderWidths, defaultValue: $this->borderTopWidth),
+                    new SelectProperty('borderRightWidth', __('Right'), $borderWidths, defaultValue: $this->borderRightWidth),
+                    new SelectProperty('borderBottomWidth', __('Bottom'), $borderWidths, defaultValue: $this->borderBottomWidth),
+                    new SelectProperty('borderLeftWidth', __('Left'), $borderWidths, defaultValue: $this->borderLeftWidth),
+                    new SelectProperty('borderStartWidth', __('Start side'), $borderWidths, defaultValue: $this->borderStartWidth),
+                    new SelectProperty('borderEndWidth', __('End side'), $borderWidths, defaultValue: $this->borderEndWidth),
+                    new SelectProperty('borderStyle', __('Line style'), ['' => __('Solid'), 'dashed' => __('Dashed'), 'dotted' => __('Dotted')], defaultValue: $this->borderStyle),
+                ]),
+                PropertySection::make('color', __('Border Color'))->columns(4)->schema([
+                    new ColorProperty('borderColor', __('All'), defaultValue: $this->borderColor),
+                    new ColorProperty('borderTopColor', __('Top'), defaultValue: $this->borderTopColor),
+                    new ColorProperty('borderRightColor', __('Right'), defaultValue: $this->borderRightColor),
+                    new ColorProperty('borderBottomColor', __('Bottom'), defaultValue: $this->borderBottomColor),
+                    new ColorProperty('borderLeftColor', __('Left'), defaultValue: $this->borderLeftColor),
+                    new ColorProperty('borderStartColor', __('Start side'), defaultValue: $this->borderStartColor),
+                    new ColorProperty('borderEndColor', __('End side'), defaultValue: $this->borderEndColor),
+                ]),
+                PropertySection::make('radius', __('Border Radius'))->columns(4)->schema([
+                    new SelectProperty('borderRadius', __('All'), $borderRadiusOptions, defaultValue: $this->borderRadius),
+                    new SelectProperty('borderTopLeftRadius', __('Top Left'), $borderRadiusOptions, defaultValue: $this->borderTopLeftRadius),
+                    new SelectProperty('borderTopRightRadius', __('Top Right'), $borderRadiusOptions, defaultValue: $this->borderTopRightRadius),
+                    new SelectProperty('borderBottomRightRadius', __('Bottom Right'), $borderRadiusOptions, defaultValue: $this->borderBottomRightRadius),
+                    new SelectProperty('borderBottomLeftRadius', __('Bottom Left'), $borderRadiusOptions, defaultValue: $this->borderBottomLeftRadius),
+                ]),
+            ]),
         ];
     }
 
     /**
-     * Get box shadow properties
+     * Shadow: a preset or a custom one. The offsets draw a custom shadow without any
+     * preset, so nothing here hides behind the preset.
      */
     protected function getBoxShadowProperties(): array
     {
-        $boxShadowOptions = $this->getBoxShadowList();
-
         return [
-            // Shadow Basic Settings (3 items)
-            (new SelectProperty('boxShadow', __('Preset'), $boxShadowOptions, defaultValue: $this->boxShadow))
-                ->setGroup('shadow_basic', __('Shadow Basic'), 3, 'heroicon-o-sun'),
-            (new ColorProperty('boxShadowColor', __('Color'), defaultValue: $this->boxShadowColor))
-                ->setGroup('shadow_basic', __('Shadow Basic'), 3, 'heroicon-o-sun'),
-            (new TextProperty('boxShadowBlur', __('Blur'), numeric: true, defaultValue: $this->boxShadowBlur, min: 0, max: 100))
-                ->setGroup('shadow_basic', __('Shadow Basic'), 3, 'heroicon-o-sun'),
-
-            // Shadow Position (4 items)
-            (new TextProperty('boxShadowOffsetX', __('Offset X'), numeric: true, defaultValue: $this->boxShadowOffsetX, min: -50, max: 50))
-                ->setGroup('shadow_position', __('Shadow Position'), 4, 'heroicon-o-arrows-pointing-out'),
-            (new TextProperty('boxShadowOffsetY', __('Offset Y'), numeric: true, defaultValue: $this->boxShadowOffsetY, min: -50, max: 50))
-                ->setGroup('shadow_position', __('Shadow Position'), 4, 'heroicon-o-arrows-pointing-out'),
-            (new TextProperty('boxShadowSpread', __('Spread'), numeric: true, defaultValue: $this->boxShadowSpread, min: -50, max: 50))
-                ->setGroup('shadow_position', __('Shadow Position'), 4, 'heroicon-o-arrows-pointing-out'),
-            (new CheckboxProperty('boxShadowInset', __('Inset'), defaultValue: $this->boxShadowInset))
-                ->setGroup('shadow_position', __('Shadow Position'), 4, 'heroicon-o-arrows-pointing-out'),
+            PropertySection::make('shadow', __('Shadow'))->icon('heroicon-o-sun')->columns(3)->schema([
+                new SelectProperty('boxShadow', __('Preset'), $this->getBoxShadowList(), defaultValue: $this->boxShadow),
+                new ColorProperty('boxShadowColor', __('Color'), defaultValue: $this->boxShadowColor),
+                new TextProperty('boxShadowBlur', __('Blur'), numeric: true, defaultValue: $this->boxShadowBlur, min: 0, max: 100),
+                PropertySection::make('custom', __('Shadow Position'))->columns(4)->schema([
+                    new TextProperty('boxShadowOffsetX', __('Offset X'), numeric: true, defaultValue: $this->boxShadowOffsetX, min: -50, max: 50),
+                    new TextProperty('boxShadowOffsetY', __('Offset Y'), numeric: true, defaultValue: $this->boxShadowOffsetY, min: -50, max: 50),
+                    new TextProperty('boxShadowSpread', __('Spread'), numeric: true, defaultValue: $this->boxShadowSpread, min: -50, max: 50),
+                    new CheckboxProperty('boxShadowInset', __('Inset'), defaultValue: $this->boxShadowInset),
+                ]),
+            ]),
         ];
     }
 
     /**
-     * Get backdrop filter properties
+     * Effects: the blur of what is behind the block. Joins the Effects section.
      */
     protected function getBackdropFilterProperties(): array
     {
-        $backdropBlurOptions = $this->getBackdropBlurList();
-
         return [
-            (new SelectProperty('backdropBlur', __('Backdrop Blur'), $backdropBlurOptions, defaultValue: $this->backdropBlur))
-                ->setGroup('backdrop_filters', __('Backdrop Filters'), 1, 'heroicon-o-sparkles'),
+            PropertySection::make('effects', __('Effects'))->schema([
+                new SelectProperty('backdropBlur', __('Backdrop Blur'), $this->getBackdropBlurList(), defaultValue: $this->backdropBlur),
+            ]),
         ];
     }
 
     /**
-     * Get filter properties
+     * Effects: blur and drop shadow of the block itself.
      */
     protected function getFilterProperties(): array
     {
-        $blurOptions = $this->getBlurList();
-        $dropShadowOptions = $this->getDropShadowList();
-
         return [
-            (new SelectProperty('blur', __('Blur'), $blurOptions, defaultValue: $this->blur))
-                ->setGroup('filters', __('Filters'), 2, 'heroicon-o-adjustments-horizontal'),
-            (new SelectProperty('dropShadow', __('Drop Shadow'), $dropShadowOptions, defaultValue: $this->dropShadow))
-                ->setGroup('filters', __('Filters'), 2, 'heroicon-o-adjustments-horizontal'),
+            PropertySection::make('effects', __('Effects'))->icon('heroicon-o-sparkles')->columns(2)->schema([
+                new SelectProperty('blur', __('Blur'), $this->getBlurList(), defaultValue: $this->blur),
+                new SelectProperty('dropShadow', __('Drop Shadow'), $this->getDropShadowList(), defaultValue: $this->dropShadow),
+            ]),
         ];
     }
 
     /**
-     * Get layout properties (container, alignment)
+     * Layout: how the block sits in its row and on the page. The offsets show once the
+     * block is taken out of the normal flow.
      */
     protected function getLayoutProperties(): array
     {
         return [
-            (new CheckboxProperty('selfCentered', __('Self Centered'), defaultValue: $this->selfCentered))
-                ->setGroup('layout', __('Layout'), 3, 'heroicon-o-rectangle-group'),
-            (new SelectProperty('flexSize', __('Size in a row'), [
-                '' => __('Shrink when the line is short'),
-                'grow' => __('Grow to fill the line'),
-                'grow-keep' => __('Grow to fill the line, never shrink'),
-                'fixed' => __('Keep its width'),
-            ], defaultValue: $this->flexSize))
-                ->setGroup('layout', __('Layout'), 3, 'heroicon-o-rectangle-group'),
-            (new TextProperty('maxWidthPx', __('Stop growing at (px)'), defaultValue: $this->maxWidthPx))
-                ->setGroup('layout', __('Layout'), 3, 'heroicon-o-rectangle-group'),
-            (new SelectProperty('position', __('Position'), [
-                '' => __('Static (Default)'),
-                'relative' => __('Relative'),
-                'absolute' => __('Absolute'),
-                'fixed' => __('Fixed'),
-                'sticky' => __('Sticky'),
-            ], defaultValue: $this->position))
-                ->setGroup('layout', __('Layout'), 3, 'heroicon-o-rectangle-group'),
-            (new TextProperty('insetTop', __('Offset from the top (px or %)'), defaultValue: $this->insetTop))
-                ->setGroup('layout', __('Layout'), 3, 'heroicon-o-rectangle-group'),
-            (new TextProperty('insetBottom', __('Offset from the bottom (px or %)'), defaultValue: $this->insetBottom))
-                ->setGroup('layout', __('Layout'), 3, 'heroicon-o-rectangle-group'),
-            (new TextProperty('insetStart', __('Offset from the start side (px or %)'), defaultValue: $this->insetStart))
-                ->setGroup('layout', __('Layout'), 3, 'heroicon-o-rectangle-group'),
-            (new TextProperty('insetEnd', __('Offset from the end side (px or %)'), defaultValue: $this->insetEnd))
-                ->setGroup('layout', __('Layout'), 3, 'heroicon-o-rectangle-group'),
-            (new CheckboxProperty('clipContent', __('Hide what spills out'), defaultValue: $this->clipContent))
-                ->setGroup('layout', __('Layout'), 3, 'heroicon-o-rectangle-group'),
-            (new SelectProperty('zIndex', __('Z-Index'), [
-                '' => __('Auto (Default)'),
-                '-z-50' => '-50',
-                '-z-40' => '-40',
-                '-z-30' => '-30',
-                '-z-20' => '-20',
-                '-z-10' => '-10',
-                'z-0' => '0',
-                'z-10' => '10',
-                'z-20' => '20',
-                'z-30' => '30',
-                'z-40' => '40',
-                'z-50' => '50',
-            ], defaultValue: $this->zIndex))
-                ->setGroup('layout', __('Layout'), 3, 'heroicon-o-rectangle-group'),
+            PropertySection::make('position', __('Layout'))->icon('heroicon-o-rectangle-group')->columns(2)->schema([
+                new SelectProperty('flexSize', __('Size in a row'), [
+                    '' => __('Shrink when the line is short'),
+                    'grow' => __('Grow to fill the line'),
+                    'grow-keep' => __('Grow to fill the line, never shrink'),
+                    'fixed' => __('Keep its width'),
+                ], defaultValue: $this->flexSize),
+                new TextProperty('maxWidthPx', __('Stop growing at (px)'), defaultValue: $this->maxWidthPx),
+                new SelectProperty('position', __('Position'), [
+                    '' => __('Static (Default)'),
+                    'relative' => __('Relative'),
+                    'absolute' => __('Absolute'),
+                    'fixed' => __('Fixed'),
+                    'sticky' => __('Sticky'),
+                ], defaultValue: $this->position),
+                new SelectProperty('zIndex', __('Z-Index'), [
+                    '' => __('Auto (Default)'),
+                    '-z-50' => '-50',
+                    '-z-40' => '-40',
+                    '-z-30' => '-30',
+                    '-z-20' => '-20',
+                    '-z-10' => '-10',
+                    'z-0' => '0',
+                    'z-10' => '10',
+                    'z-20' => '20',
+                    'z-30' => '30',
+                    'z-40' => '40',
+                    'z-50' => '50',
+                ], defaultValue: $this->zIndex),
+                new CheckboxProperty('selfCentered', __('Self Centered'), defaultValue: $this->selfCentered),
+                new CheckboxProperty('clipContent', __('Hide what spills out'), defaultValue: $this->clipContent),
+                PropertySection::make('offsets', __('Offsets'))
+                    ->columns(2)
+                    ->visibleWhen('position', PropertyConditions::FILLED)
+                    ->schema([
+                        new TextProperty('insetTop', __('Offset from the top (px or %)'), defaultValue: $this->insetTop),
+                        new TextProperty('insetBottom', __('Offset from the bottom (px or %)'), defaultValue: $this->insetBottom),
+                        new TextProperty('insetStart', __('Offset from the start side (px or %)'), defaultValue: $this->insetStart),
+                        new TextProperty('insetEnd', __('Offset from the end side (px or %)'), defaultValue: $this->insetEnd),
+                    ]),
+            ]),
         ];
     }
 
     /**
-     * Get transform properties (rotate, scale, translate, skew)
+     * Transform: rotate, scale, move and skew, per device.
      */
     protected function getTransformProperties(): array
     {
+        $part = fn (string $key, string $label, string $suffix) => PropertySection::make($key, $label)->columns(3)->schema([
+            new TextProperty('mobile'.$suffix, __('Mobile'), numeric: true, defaultValue: $this->{'mobile'.$suffix}),
+            new TextProperty('tablet'.$suffix, __('Tablet'), numeric: true, defaultValue: $this->{'tablet'.$suffix}),
+            new TextProperty('desktop'.$suffix, __('Desktop'), numeric: true, defaultValue: $this->{'desktop'.$suffix}),
+        ]);
+
         return [
-            (new TextProperty('mobileRotate', __('Mobile'), numeric: true, defaultValue: $this->mobileRotate))
-                ->setGroup('rotate', __('Rotate (deg)'), 3, 'heroicon-o-arrow-path'),
-            (new TextProperty('tabletRotate', __('Tablet'), numeric: true, defaultValue: $this->tabletRotate))
-                ->setGroup('rotate', __('Rotate (deg)'), 3, 'heroicon-o-arrow-path'),
-            (new TextProperty('desktopRotate', __('Desktop'), numeric: true, defaultValue: $this->desktopRotate))
-                ->setGroup('rotate', __('Rotate (deg)'), 3, 'heroicon-o-arrow-path'),
-
-            (new TextProperty('mobileScale', __('Mobile'), numeric: true, defaultValue: $this->mobileScale))
-                ->setGroup('scale', __('Scale'), 3, 'heroicon-o-arrows-pointing-out'),
-            (new TextProperty('tabletScale', __('Tablet'), numeric: true, defaultValue: $this->tabletScale))
-                ->setGroup('scale', __('Scale'), 3, 'heroicon-o-arrows-pointing-out'),
-            (new TextProperty('desktopScale', __('Desktop'), numeric: true, defaultValue: $this->desktopScale))
-                ->setGroup('scale', __('Scale'), 3, 'heroicon-o-arrows-pointing-out'),
-
-            (new TextProperty('mobileTranslateX', __('Mobile'), numeric: true, defaultValue: $this->mobileTranslateX))
-                ->setGroup('translateX', __('Translate X (px)'), 3, 'heroicon-o-arrows-right-left'),
-            (new TextProperty('tabletTranslateX', __('Tablet'), numeric: true, defaultValue: $this->tabletTranslateX))
-                ->setGroup('translateX', __('Translate X (px)'), 3, 'heroicon-o-arrows-right-left'),
-            (new TextProperty('desktopTranslateX', __('Desktop'), numeric: true, defaultValue: $this->desktopTranslateX))
-                ->setGroup('translateX', __('Translate X (px)'), 3, 'heroicon-o-arrows-right-left'),
-
-            (new TextProperty('mobileTranslateY', __('Mobile'), numeric: true, defaultValue: $this->mobileTranslateY))
-                ->setGroup('translateY', __('Translate Y (px)'), 3, 'heroicon-o-arrows-up-down'),
-            (new TextProperty('tabletTranslateY', __('Tablet'), numeric: true, defaultValue: $this->tabletTranslateY))
-                ->setGroup('translateY', __('Translate Y (px)'), 3, 'heroicon-o-arrows-up-down'),
-            (new TextProperty('desktopTranslateY', __('Desktop'), numeric: true, defaultValue: $this->desktopTranslateY))
-                ->setGroup('translateY', __('Translate Y (px)'), 3, 'heroicon-o-arrows-up-down'),
-
-            (new TextProperty('mobileSkewX', __('Mobile'), numeric: true, defaultValue: $this->mobileSkewX))
-                ->setGroup('skewX', __('Skew X (deg)'), 3, 'heroicon-o-forward'),
-            (new TextProperty('tabletSkewX', __('Tablet'), numeric: true, defaultValue: $this->tabletSkewX))
-                ->setGroup('skewX', __('Skew X (deg)'), 3, 'heroicon-o-forward'),
-            (new TextProperty('desktopSkewX', __('Desktop'), numeric: true, defaultValue: $this->desktopSkewX))
-                ->setGroup('skewX', __('Skew X (deg)'), 3, 'heroicon-o-forward'),
-
-            (new TextProperty('mobileSkewY', __('Mobile'), numeric: true, defaultValue: $this->mobileSkewY))
-                ->setGroup('skewY', __('Skew Y (deg)'), 3, 'heroicon-o-backward'),
-            (new TextProperty('tabletSkewY', __('Tablet'), numeric: true, defaultValue: $this->tabletSkewY))
-                ->setGroup('skewY', __('Skew Y (deg)'), 3, 'heroicon-o-backward'),
-            (new TextProperty('desktopSkewY', __('Desktop'), numeric: true, defaultValue: $this->desktopSkewY))
-                ->setGroup('skewY', __('Skew Y (deg)'), 3, 'heroicon-o-backward'),
+            PropertySection::make('transform', __('Transform'))->icon('heroicon-o-arrow-path')->schema([
+                $part('rotate', __('Rotate (deg)'), 'Rotate'),
+                $part('scale', __('Scale'), 'Scale'),
+                $part('translateX', __('Translate X (px)'), 'TranslateX'),
+                $part('translateY', __('Translate Y (px)'), 'TranslateY'),
+                $part('skewX', __('Skew X (deg)'), 'SkewX'),
+                $part('skewY', __('Skew Y (deg)'), 'SkewY'),
+            ]),
         ];
     }
 
     /**
-     * Get text properties (alignment)
+     * Typography: alignment. Joins the Typography section, ahead of the text size.
      */
     protected function getTextProperties(): array
     {
         return [
-            (new SelectProperty('textAlign', __('Text Align'), [
-                '' => __('Default'),
-                'text-left' => __('Left'),
-                'text-center' => __('Center'),
-                'text-right' => __('Right'),
-                'text-justify' => __('Justify'),
-                'text-start' => __('Start'),
-                'text-end' => __('End'),
-            ], defaultValue: $this->textAlign))
-                ->setGroup('text', __('Text'), 1, 'heroicon-o-language'),
+            PropertySection::make('typography', __('Typography'))->icon('heroicon-o-language')->schema([
+                new SelectProperty('textAlign', __('Text Align'), [
+                    '' => __('Default'),
+                    'text-left' => __('Left'),
+                    'text-center' => __('Center'),
+                    'text-right' => __('Right'),
+                    'text-justify' => __('Justify'),
+                    'text-start' => __('Start'),
+                    'text-end' => __('End'),
+                ], defaultValue: $this->textAlign),
+            ]),
         ];
     }
 
     /**
-     * Get typography properties (font size)
+     * Typography: text size per device and a text gradient.
      */
     protected function getTypographyProperties(): array
     {
         $fontSizes = $this->getFontSizeList();
 
         return [
-            (new SelectProperty(name: 'mobileFontSize', label: __('Mobile'), options: $fontSizes, defaultValue: $this->mobileFontSize))
-                ->setGroup(group: 'font', groupLabel: __('Text Size'), columns: 3, groupIcon: 'heroicon-o-bars-3-bottom-left'),
-            (new SelectProperty(name: 'tabletFontSize', label: __('Tablet'), options: $fontSizes, defaultValue: $this->tabletFontSize))
-                ->setGroup(group: 'font', groupLabel: __('Text Size'), columns: 3, groupIcon: 'heroicon-o-bars-3-bottom-left'),
-            (new SelectProperty(name: 'desktopFontSize', label: __('Desktop'), options: $fontSizes, defaultValue: $this->desktopFontSize))
-                ->setGroup(group: 'font', groupLabel: __('Text Size'), columns: 3, groupIcon: 'heroicon-o-bars-3-bottom-left'),
+            PropertySection::make('typography', __('Typography'))->icon('heroicon-o-language')->schema([
+                PropertySection::make('font', __('Text Size'))->columns(3)->schema([
+                    new SelectProperty(name: 'mobileFontSize', label: __('Mobile'), options: $fontSizes, defaultValue: $this->mobileFontSize),
+                    new SelectProperty(name: 'tabletFontSize', label: __('Tablet'), options: $fontSizes, defaultValue: $this->tabletFontSize),
+                    new SelectProperty(name: 'desktopFontSize', label: __('Desktop'), options: $fontSizes, defaultValue: $this->desktopFontSize),
+                ]),
+                PropertySection::make('text_gradient', __('Text Gradient'))->columns(3)->schema([
+                    new ColorProperty('textGradientFrom', __('From'), defaultValue: $this->textGradientFrom),
+                    new ColorProperty('textGradientTo', __('To'), defaultValue: $this->textGradientTo),
+                    new SelectProperty('textGradientDirection', __('Direction'), $this->gradientDirections(), defaultValue: $this->textGradientDirection),
+                ]),
+            ]),
         ];
     }
 

@@ -10,6 +10,50 @@
         --}}
         <div x-data="{
                 show: $wire.entangle('open'),
+                /*
+                 * Where the owner dragged the sheet, {x, y} in px from the top left, or null
+                 * while it sits docked at the bottom. Phones always dock: a floating panel on
+                 * a small screen covers more than it shows. Browser only, never a request.
+                 */
+                pos: null,
+                drag: null,
+                canFloat() { return window.matchMedia('(min-width: 640px)').matches; },
+                floating() { return this.pos !== null && this.canFloat(); },
+                initPosition() {
+                    try { this.pos = JSON.parse(localStorage.getItem('pb-sheet-pos') || 'null'); } catch (e) { this.pos = null; }
+                    this.$watch('show', (open) => open && this.$nextTick(() => this.clamp()));
+                },
+                startDrag(e) {
+                    if (! this.canFloat() || e.button !== 0 || e.target.closest('button, a, input, select, textarea')) return;
+                    const box = this.$refs.sheet.getBoundingClientRect();
+                    this.drag = { dx: e.clientX - box.left, dy: e.clientY - box.top };
+                    this.pos = { x: box.left, y: box.top };
+                    e.currentTarget.setPointerCapture(e.pointerId);
+                    e.preventDefault();
+                },
+                moveDrag(e) {
+                    if (! this.drag) return;
+                    this.pos = { x: e.clientX - this.drag.dx, y: e.clientY - this.drag.dy };
+                    this.clamp();
+                },
+                endDrag() {
+                    if (! this.drag) return;
+                    this.drag = null;
+                    this.remember();
+                },
+                {{-- Keeps the header on screen, so the sheet can always be dragged back. --}}
+                clamp() {
+                    if (! this.pos || ! this.$refs.sheet) return;
+                    const box = this.$refs.sheet.getBoundingClientRect();
+                    this.pos = {
+                        x: Math.min(Math.max(0, this.pos.x), Math.max(0, window.innerWidth - box.width)),
+                        y: Math.min(Math.max(0, this.pos.y), Math.max(0, window.innerHeight - 48)),
+                    };
+                },
+                dock() { this.pos = null; this.drag = null; this.remember(); },
+                remember() {
+                    try { localStorage.setItem('pb-sheet-pos', JSON.stringify(this.pos)); } catch (e) {}
+                },
                 restoreScroll() {
                     const y = sessionStorage.getItem('pbLiveEditScroll');
                     if (y === null) return;
@@ -41,7 +85,8 @@
                     });
                 },
             }"
-            x-init="restoreScroll()"
+            x-init="restoreScroll(); initPosition()"
+            x-on:resize.window="clamp()"
             x-on:pb-live-preview.window="applyPreview($event.detail)"
             {{-- Escape is the keyboard spelling of Cancel, so it reverts the same way. --}}
             x-on:keydown.escape.window="if (show) $wire.close()"
@@ -52,7 +97,9 @@
             {{-- Backdrop dims the page but does not dismiss: edits are already live on the page
                  behind it, and losing them to a stray click would be expensive. Leaving is a
                  deliberate choice between Cancel and Save. --}}
-            <div x-show="show" x-cloak class="fixed inset-0 z-[100] bg-black/40"
+            {{-- While the sheet floats the page is not dimmed: it was moved aside to watch the
+                 block change. It still takes the clicks, for the same reason. --}}
+            <div x-show="show" x-cloak class="fixed inset-0 z-[100] transition-colors" :class="floating() ? 'bg-transparent' : 'bg-black/40'"
                 x-transition:enter="transition ease-out duration-200"
                 x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
                 x-transition:leave="transition ease-in duration-150"
@@ -67,14 +114,20 @@
                  75dvh rather than full height so a quarter of the page is still there to look at.
                  Both caps are written out as whole class names because the host's Tailwind scans
                  this file - a class assembled from pieces would silently not exist. --}}
-            <div x-show="show" x-cloak
+            <div x-show="show" x-cloak x-ref="sheet" data-pb-sheet
+                :style="floating() ? `inset: auto; left: ${pos.x}px; top: ${pos.y}px; margin: 0` : ''"
+                :class="floating() ? 'rounded-b-2xl' : ''"
                 class="pb-live-compact fixed inset-x-0 bottom-0 z-[101] mx-auto flex {{ $needsRoom ? 'max-h-[75dvh]' : 'max-h-[40dvh]' }} w-full max-w-md flex-col rounded-t-2xl bg-white shadow-2xl dark:bg-gray-900"
                 x-transition:enter="transition ease-out duration-200"
                 x-transition:enter-start="translate-y-full" x-transition:enter-end="translate-y-0"
                 x-transition:leave="transition ease-in duration-150"
                 x-transition:leave-start="translate-y-0" x-transition:leave-end="translate-y-full">
 
-                <div class="flex shrink-0 items-center justify-between gap-2 border-b border-gray-200 px-3 py-2 dark:border-gray-700">
+                {{-- The header is the handle: drag it to move the sheet, double-click it to dock. --}}
+                <div data-pb-sheet-handle
+                    x-on:pointerdown="startDrag($event)" x-on:pointermove="moveDrag($event)"
+                    x-on:pointerup="endDrag()" x-on:pointercancel="endDrag()" x-on:dblclick="dock()"
+                    class="flex shrink-0 select-none items-center justify-between gap-2 border-b border-gray-200 px-3 py-2 sm:cursor-move dark:border-gray-700">
                     <div class="flex min-w-0 items-center gap-1.5">
                         <x-heroicon-o-adjustments-horizontal class="h-4 w-4 shrink-0 text-gray-500 dark:text-gray-400" />
                         <h2 class="shrink-0 text-sm font-medium text-gray-900 dark:text-gray-100">
@@ -86,12 +139,19 @@
                             </span>
                         @endif
                     </div>
+                    <div class="flex shrink-0 items-center gap-1">
+                    <button type="button" x-cloak x-show="floating()" x-on:click="dock()" data-pb-sheet-dock
+                        class="btn btn-ghost btn-xs btn-circle text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-100"
+                        title="{{ __('Dock to the bottom') }}">
+                        <x-heroicon-o-arrow-down-on-square class="h-4 w-4" />
+                    </button>
                     <button type="button"
                         class="btn btn-ghost btn-xs btn-circle text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-100"
                         wire:click="close"
                         title="{{ __('Close') }}">
                         <x-heroicon-o-x-mark class="h-4 w-4" />
                     </button>
+                    </div>
                 </div>
 
                 @if ($error)

@@ -65,20 +65,29 @@ class PropertySectionTest extends TestCase
         $this->assertSame(['a', 'b'], array_column($properties[0]->conditions, 'property'));
     }
 
+    /*
+     * A section inside a section is a labelled part of it: Border holds Width, Color and
+     * Corners under one heading instead of being three sections.
+     */
     #[Test]
-    public function a_nested_section_keeps_its_own_section_and_inherits_the_outer_conditions(): void
+    public function a_nested_section_is_a_part_of_the_outer_one(): void
     {
-        $properties = PropertySection::make('outer')
+        $properties = PropertySection::make('outer', 'Outer')
             ->tab(Tab::STYLE)
             ->visibleWhen('a', 1)
             ->schema([
-                PropertySection::make('inner')->schema([new TextProperty('x')]),
+                PropertySection::make('inner', 'Inner')->columns(3)->visibleWhen('b', 2)->schema([new TextProperty('x')]),
+                new TextProperty('y'),
             ])
             ->properties();
 
-        $this->assertSame('inner', $properties[0]->group);
+        $this->assertSame(['outer', 'outer'], array_column($properties, 'group'));
+        $this->assertSame('inner', $properties[0]->subsection);
+        $this->assertSame('Inner', $properties[0]->subsectionLabel);
+        $this->assertSame(3, $properties[0]->subsectionColumns);
+        $this->assertNull($properties[1]->subsection);
         $this->assertSame(Tab::STYLE, $properties[0]->tab);
-        $this->assertSame(['a'], array_column($properties[0]->conditions, 'property'));
+        $this->assertSame(['a', 'b'], array_column($properties[0]->conditions, 'property'));
     }
 
     #[Test]

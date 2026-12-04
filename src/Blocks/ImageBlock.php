@@ -7,7 +7,9 @@ use Trinavo\LivewirePageBuilder\Support\Properties\CheckboxProperty;
 use Trinavo\LivewirePageBuilder\Support\Properties\ColorProperty;
 use Trinavo\LivewirePageBuilder\Support\Properties\FlexibleSizeProperty;
 use Trinavo\LivewirePageBuilder\Support\Properties\ImageProperty;
+use Trinavo\LivewirePageBuilder\Support\Properties\PropertySection;
 use Trinavo\LivewirePageBuilder\Support\Properties\SelectProperty;
+use Trinavo\LivewirePageBuilder\Support\Properties\Tab;
 use Trinavo\LivewirePageBuilder\Support\Properties\TextProperty;
 
 class ImageBlock extends Block
@@ -143,7 +145,7 @@ class ImageBlock extends Block
      */
     protected function getBorderProperties(): array
     {
-        return array_values(array_filter(parent::getBorderProperties(), fn ($property) => $property->name !== 'borderRadius'));
+        return array_values(array_filter(self::flattenProperties(parent::getBorderProperties()), fn ($property) => $property->name !== 'borderRadius'));
     }
 
     public function getPageBuilderProperties(): array
@@ -152,45 +154,59 @@ class ImageBlock extends Block
             ImageProperty::make(name: 'image', label: __('Image')),
             ImageProperty::make(name: 'imageRtl', label: __('Picture for right-to-left languages')),
             TextProperty::make(name: 'alt', label: __('Alt Text'), defaultValue: $this->alt),
-            TextProperty::make(name: 'link', label: __('Link URL'), defaultValue: $this->link),
-            new CheckboxProperty('openInNewTab', __('Open in New Tab'), false),
             TextProperty::make(name: 'caption', label: __('Caption'), defaultValue: $this->caption),
-            new SelectProperty('objectFit', __('Object Fit'), [
-                'cover' => __('Cover'),
-                'contain' => __('Contain'),
-                'fill' => __('Fill'),
-                'none' => __('None'),
-            ], $this->objectFit),
-            new FlexibleSizeProperty(
-                name: 'borderRadius',
-                label: __('Border Radius'),
-                classes: [],
-                allowCustom: true,
-                unit: 'px',
-                defaultValue: $this->borderRadius
-            ),
-            new SelectProperty('aspectRatio', __('Picture shape'), ['' => __("The picture's own")] + $this->options(self::SHAPES, fn ($shape) => str_replace('/', ' : ', $shape)), $this->aspectRatio),
-            new SelectProperty('maxWidth', __('Largest width'), ['' => __('The whole cell')] + $this->options(self::MAX_WIDTHS, fn ($px) => $px.' px'), $this->maxWidth),
-            new CheckboxProperty('fillCell', __('Fill the height of its cell'), defaultValue: $this->fillCell),
-            new SelectProperty('minHeight', __('Smallest height'), ['' => __('None')] + $this->options(self::MIN_HEIGHTS, fn ($px) => $px.' px'), $this->minHeight),
-            new SelectProperty('focusX', __('Keep in view across'), ['' => __('Middle')] + $this->options(self::FOCUS, fn ($pct) => $pct.'%'), $this->focusX),
-            new SelectProperty('focusY', __('Keep in view down'), ['' => __('Middle')] + $this->options(self::FOCUS, fn ($pct) => $pct.'%'), $this->focusY),
-            new SelectProperty('flip', __('Mirror the picture'), ['' => __('No'), 'always' => __('Always'), 'rtl' => __('In right-to-left languages')], $this->flip),
-            new SelectProperty('cornerShape', __('Corner shape'), ['' => __('As set above'), 'arch' => __('Arch (round top)')], $this->cornerShape),
-            new SelectProperty('shadowY', __('Shadow under the picture'), ['' => __('None')] + $this->options(self::SHADOW_OFFSETS, fn ($px) => $px.' px'), $this->shadowY),
-            new SelectProperty('shadowBlur', __('Shadow softness'), ['' => __('Default')] + $this->options(self::SHADOW_BLURS, fn ($px) => $px.' px'), $this->shadowBlur),
-            new ColorProperty('shadowColor', __('Shadow colour'), null),
-            new SelectProperty('outlineWidth', __('Outline'), ['' => __('None')] + $this->options(self::OUTLINE_WIDTHS, fn ($px) => $px.' px'), $this->outlineWidth),
-            new ColorProperty('outlineColor', __('Outline colour'), null),
-            new SelectProperty('outlineOffset', __('Outline distance'), ['' => '0 px'] + $this->options(self::OUTLINE_OFFSETS, fn ($px) => $px.' px'), $this->outlineOffset),
-            new SelectProperty('heightMobile', __('Height on phones'), ['' => __('As wide as the cell')] + $this->options(self::HEIGHTS, fn ($px) => $px.' px'), $this->heightMobile),
-            new SelectProperty('heightDesktop', __('Height on computers'), ['' => __('Same as on phones')] + $this->options(self::HEIGHTS, fn ($px) => $px.' px'), $this->heightDesktop),
-            new SelectProperty('heightFluid', __('How fast the height grows with the screen'), ['' => __('Default')] + $this->options(self::HEIGHT_FLUIDS, fn ($vw) => $vw.'vw'), $this->heightFluid),
-            new SelectProperty('widthMobile', __('Width on phones'), ['' => __('As wide as the cell')] + $this->options(self::WIDTHS, fn ($px) => $px.' px'), $this->widthMobile),
-            new SelectProperty('widthDesktop', __('Width on computers'), ['' => __('Same as on phones')] + $this->options(self::WIDTHS, fn ($px) => $px.' px'), $this->widthDesktop),
-            new SelectProperty('widthFluid', __('How fast the width grows with the screen'), ['' => __('Default')] + $this->options(self::WIDTH_FLUIDS, fn ($vw) => $vw.'vw'), $this->widthFluid),
-            new SelectProperty('maxShare', __('A sized picture never wider than'), ['' => __('The whole cell')] + array_combine(self::MAX_SHARES, array_map(fn (string $share) => __(':share of the cell', ['share' => $share]), self::MAX_SHARES)), $this->maxShare),
-            new SelectProperty('sizedAlign', __('Position of a sized picture'), ['' => __('Center'), 'start' => __('Start'), 'end' => __('End')], $this->sizedAlign),
+            PropertySection::make('link', __('Link'))->icon('heroicon-o-link')->schema([
+                TextProperty::make(name: 'link', label: __('Link URL'), defaultValue: $this->link),
+                new CheckboxProperty('openInNewTab', __('Open in New Tab'), false),
+            ]),
+            PropertySection::make('picture', __('Picture'))->tab(Tab::STYLE)->icon('heroicon-o-photo')->schema([
+                new SelectProperty('objectFit', __('Object Fit'), [
+                    'cover' => __('Cover'),
+                    'contain' => __('Contain'),
+                    'fill' => __('Fill'),
+                    'none' => __('None'),
+                ], $this->objectFit),
+                new SelectProperty('aspectRatio', __('Picture shape'), ['' => __("The picture's own")] + $this->options(self::SHAPES, fn ($shape) => str_replace('/', ' : ', $shape)), $this->aspectRatio),
+                new FlexibleSizeProperty(
+                    name: 'borderRadius',
+                    label: __('Border Radius'),
+                    classes: [],
+                    allowCustom: true,
+                    unit: 'px',
+                    defaultValue: $this->borderRadius
+                ),
+                new SelectProperty('cornerShape', __('Corner shape'), ['' => __('As set above'), 'arch' => __('Arch (round top)')], $this->cornerShape),
+                new SelectProperty('flip', __('Mirror the picture'), ['' => __('No'), 'always' => __('Always'), 'rtl' => __('In right-to-left languages')], $this->flip),
+                PropertySection::make('focus', __('Keep in view'))->columns(2)->schema([
+                    new SelectProperty('focusX', __('Keep in view across'), ['' => __('Middle')] + $this->options(self::FOCUS, fn ($pct) => $pct.'%'), $this->focusX),
+                    new SelectProperty('focusY', __('Keep in view down'), ['' => __('Middle')] + $this->options(self::FOCUS, fn ($pct) => $pct.'%'), $this->focusY),
+                ]),
+            ]),
+            PropertySection::make('picture_shadow', __('Shadow and outline'))->tab(Tab::STYLE)->icon('heroicon-o-sun')->schema([
+                new SelectProperty('shadowY', __('Shadow under the picture'), ['' => __('None')] + $this->options(self::SHADOW_OFFSETS, fn ($px) => $px.' px'), $this->shadowY),
+                new SelectProperty('shadowBlur', __('Shadow softness'), ['' => __('Default')] + $this->options(self::SHADOW_BLURS, fn ($px) => $px.' px'), $this->shadowBlur),
+                new ColorProperty('shadowColor', __('Shadow colour'), null),
+                new SelectProperty('outlineWidth', __('Outline'), ['' => __('None')] + $this->options(self::OUTLINE_WIDTHS, fn ($px) => $px.' px'), $this->outlineWidth),
+                new ColorProperty('outlineColor', __('Outline colour'), null),
+                new SelectProperty('outlineOffset', __('Outline distance'), ['' => '0 px'] + $this->options(self::OUTLINE_OFFSETS, fn ($px) => $px.' px'), $this->outlineOffset),
+            ]),
+            PropertySection::make('picture_size', __('Picture size'))->tab(Tab::ADVANCED)->icon('heroicon-o-arrows-pointing-out')->schema([
+                new SelectProperty('maxWidth', __('Largest width'), ['' => __('The whole cell')] + $this->options(self::MAX_WIDTHS, fn ($px) => $px.' px'), $this->maxWidth),
+                new SelectProperty('maxShare', __('A sized picture never wider than'), ['' => __('The whole cell')] + array_combine(self::MAX_SHARES, array_map(fn (string $share) => __(':share of the cell', ['share' => $share]), self::MAX_SHARES)), $this->maxShare),
+                new SelectProperty('sizedAlign', __('Position of a sized picture'), ['' => __('Center'), 'start' => __('Start'), 'end' => __('End')], $this->sizedAlign),
+                new CheckboxProperty('fillCell', __('Fill the height of its cell'), defaultValue: $this->fillCell),
+                new SelectProperty('minHeight', __('Smallest height'), ['' => __('None')] + $this->options(self::MIN_HEIGHTS, fn ($px) => $px.' px'), $this->minHeight),
+                PropertySection::make('height', __('Height'))->schema([
+                    new SelectProperty('heightMobile', __('Height on phones'), ['' => __('As wide as the cell')] + $this->options(self::HEIGHTS, fn ($px) => $px.' px'), $this->heightMobile),
+                    new SelectProperty('heightDesktop', __('Height on computers'), ['' => __('Same as on phones')] + $this->options(self::HEIGHTS, fn ($px) => $px.' px'), $this->heightDesktop),
+                    new SelectProperty('heightFluid', __('How fast the height grows with the screen'), ['' => __('Default')] + $this->options(self::HEIGHT_FLUIDS, fn ($vw) => $vw.'vw'), $this->heightFluid),
+                ]),
+                PropertySection::make('width', __('Width'))->schema([
+                    new SelectProperty('widthMobile', __('Width on phones'), ['' => __('As wide as the cell')] + $this->options(self::WIDTHS, fn ($px) => $px.' px'), $this->widthMobile),
+                    new SelectProperty('widthDesktop', __('Width on computers'), ['' => __('Same as on phones')] + $this->options(self::WIDTHS, fn ($px) => $px.' px'), $this->widthDesktop),
+                    new SelectProperty('widthFluid', __('How fast the width grows with the screen'), ['' => __('Default')] + $this->options(self::WIDTH_FLUIDS, fn ($vw) => $vw.'vw'), $this->widthFluid),
+                ]),
+            ]),
         ];
     }
 

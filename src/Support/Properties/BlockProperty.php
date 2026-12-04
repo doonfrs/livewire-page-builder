@@ -28,6 +28,16 @@ abstract class BlockProperty
     public ?bool $groupCollapsed = null;
 
     /**
+     * A labelled part inside the section, with its own columns: the Border section holds
+     * Width, Color and Corners parts. Null draws the field in the section's own grid.
+     */
+    public ?string $subsection = null;
+
+    public ?string $subsectionLabel = null;
+
+    public ?int $subsectionColumns = null;
+
+    /**
      * Tab::CONTENT, Tab::STYLE or Tab::ADVANCED; null lets the panel route it.
      */
     public ?string $tab = null;
@@ -67,6 +77,20 @@ abstract class BlockProperty
     public function section(string $key, ?string $label = null, ?string $icon = null, int $columns = 1): static
     {
         return $this->setGroup($key, $label, $columns, $icon);
+    }
+
+    /**
+     * Draw this property in a labelled part of its section, laid out in its own columns.
+     * Fields of one part should be declared together: a part is drawn where its first
+     * field is.
+     */
+    public function subsection(string $key, ?string $label = null, int $columns = 1): static
+    {
+        $this->subsection = $key;
+        $this->subsectionLabel = $label;
+        $this->subsectionColumns = max(1, min(4, $columns));
+
+        return $this;
     }
 
     /**
@@ -169,6 +193,9 @@ abstract class BlockProperty
             'groupIcon' => $this->groupIcon,
             'groupColumns' => $this->groupColumns,
             'groupCollapsed' => $this->groupCollapsed,
+            'subsection' => $this->subsection,
+            'subsectionLabel' => $this->subsectionLabel,
+            'subsectionColumns' => $this->subsectionColumns,
             'tab' => $this->tab,
             'conditions' => $this->conditions,
         ];

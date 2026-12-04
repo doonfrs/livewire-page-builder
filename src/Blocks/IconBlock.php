@@ -6,8 +6,10 @@ use BladeUI\Icons\Factory;
 use Trinavo\LivewirePageBuilder\Support\Block;
 use Trinavo\LivewirePageBuilder\Support\Properties\ColorProperty;
 use Trinavo\LivewirePageBuilder\Support\Properties\IconProperty;
+use Trinavo\LivewirePageBuilder\Support\Properties\PropertySection;
 use Trinavo\LivewirePageBuilder\Support\Properties\RichTextProperty;
 use Trinavo\LivewirePageBuilder\Support\Properties\SelectProperty;
+use Trinavo\LivewirePageBuilder\Support\Properties\Tab;
 use Trinavo\LivewirePageBuilder\Support\Properties\TextProperty;
 
 class IconBlock extends Block
@@ -46,14 +48,20 @@ class IconBlock extends Block
         return [
             IconProperty::make(name: 'icon', label: __('Icon'), styles: ['outline', 'solid', 'mini', 'regular', 'fill'], sets: ['heroicons', 'bootstrap'], defaultValue: 'heroicon-o-star'),
             new RichTextProperty('label', __('Label'), is_array($this->label) ? ($this->label['values'] ?? []) : $this->label),
-            new SelectProperty('cardStyle', __('Card Style'), [
-                'card' => __('Card'),
-                'flat' => __('Flat'),
-            ], $this->cardStyle),
-            new RichTextProperty('buttonText', __('Button Text'), is_array($this->buttonText) ? ($this->buttonText['values'] ?? []) : $this->buttonText),
-            TextProperty::make(name: 'buttonUrl', label: __('Button URL'), defaultValue: $this->buttonUrl),
-            new ColorProperty('buttonBgColor', __('Button Background'), $this->buttonBgColor),
-            new ColorProperty('buttonTextColor', __('Button Text Color'), $this->buttonTextColor),
+            PropertySection::make('button', __('Button'))->icon('heroicon-o-cursor-arrow-rays')->schema([
+                new RichTextProperty('buttonText', __('Button Text'), is_array($this->buttonText) ? ($this->buttonText['values'] ?? []) : $this->buttonText),
+                TextProperty::make(name: 'buttonUrl', label: __('Button URL'), defaultValue: $this->buttonUrl),
+            ]),
+            PropertySection::make('look', __('Card'))->tab(Tab::STYLE)->icon('heroicon-o-rectangle-stack')->schema([
+                new SelectProperty('cardStyle', __('Card Style'), [
+                    'card' => __('Card'),
+                    'flat' => __('Flat'),
+                ], $this->cardStyle),
+                PropertySection::make('button_colors', __('Button'))->columns(2)->schema([
+                    new ColorProperty('buttonBgColor', __('Button Background'), $this->buttonBgColor),
+                    new ColorProperty('buttonTextColor', __('Button Text Color'), $this->buttonTextColor),
+                ]),
+            ]),
         ];
     }
 

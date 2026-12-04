@@ -47,16 +47,23 @@ trait DrawsPropertySections
                     continue;
                 }
 
+                $properties = [];
+
+                foreach (array_values($section['properties']) as $index => $property) {
+                    $properties[] = $property + [
+                        'fieldKey' => $this->fieldKeyPrefix().'-'.$property['name'],
+                        'index' => $index,
+                    ];
+                }
+
                 $sections[$sectionKey] = [
                     'id' => $tabKey.'.'.$sectionKey,
                     'label' => $section['label'],
                     'icon' => $section['icon'],
-                    'layout' => $this->sectionLayoutClass($section['columns']),
                     'collapsed' => $section['collapsed'],
                     'open' => $section['collapsed'] === false || ($first && $section['collapsed'] !== true),
-                    'properties' => array_map(fn (array $p) => $p + [
-                        'fieldKey' => $this->fieldKeyPrefix().'-'.$p['name'],
-                    ], $section['properties']),
+                    'properties' => $properties,
+                    'parts' => $this->sectionParts($properties, (int) $section['columns']),
                 ];
                 $first = false;
             }
@@ -70,8 +77,34 @@ trait DrawsPropertySections
     }
 
     /**
-     * What the browser needs to fold sections and hide fields on its own: the current
-     * values, and per section each field's conditions.
+     * A section's fields split into its parts (BlockProperty::subsection()), in the order
+     * each part's first field was declared. Fields of no part come in the section's own
+     * grid, unlabelled.
+     *
+     * @return array<int, array{label: ?string, layout: string, properties: array}>
+     */
+    protected function sectionParts(array $properties, int $columns): array
+    {
+        $parts = [];
+
+        foreach ($properties as $property) {
+            $key = $property['subsection'] ?? '';
+
+            $parts[$key] ??= [
+                'label' => $key === '' ? null : ($property['subsectionLabel'] ?? null),
+                'layout' => $this->sectionLayoutClass($key === '' ? $columns : (int) ($property['subsectionColumns'] ?? 1)),
+                'properties' => [],
+            ];
+            $parts[$key]['properties'][] = $property;
+        }
+
+        return array_values($parts);
+    }
+
+    /**
+     * What the browser needs to fold sections, hide fields and search them on its own:
+     * the current values, and per section each field's conditions and the words it is
+     * found by (its label, its part's and its section's).
      */
     protected function sectionState(array $tabs, string $class): array
     {
@@ -92,7 +125,16 @@ trait DrawsPropertySections
                 }
 
                 foreach ($section['properties'] as $property) {
-                    $state['fields'][$section['id']][] = ['c' => $property['conditions'] ?? []];
+                    $words = implode(' ', array_filter([
+                        $section['label'],
+                        $property['subsectionLabel'] ?? null,
+                        $property['label'] ?? null,
+                    ]));
+
+                    $state['fields'][$section['id']][] = [
+                        'c' => $property['conditions'] ?? [],
+                        'w' => mb_strtolower(strip_tags($words)),
+                    ];
                 }
             }
         }

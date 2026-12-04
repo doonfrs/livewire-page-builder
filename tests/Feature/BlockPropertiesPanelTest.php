@@ -45,7 +45,7 @@ class BlockPropertiesPanelTest extends TestCase
             ->assertSee('Show badge')
             ->assertSee('Footnote')
             ->assertSee('Panel color')
-            ->assertSeeHtml('data-pb-section-toggle="advanced.width"');
+            ->assertSeeHtml('data-pb-section-toggle="advanced.size"');
     }
 
     #[Test]
@@ -86,7 +86,7 @@ class BlockPropertiesPanelTest extends TestCase
         $component = $this->select();
         $state = $component->viewData('state');
 
-        $component->assertSeeHtml('x-show="passes(');
+        $component->assertSeeHtml('x-show="shown(');
         $fancyNote = $state['fields']['content.look'][1]; // mode, fancyNote, ...
         $this->assertSame([['property' => 'mode', 'values' => ['fancy'], 'not' => false]], $fancyNote['c']);
         $this->assertSame('plain', $state['values']->mode);
@@ -130,9 +130,9 @@ class BlockPropertiesPanelTest extends TestCase
     public function the_shared_properties_sit_on_style_and_advanced(): void
     {
         $this->select()
-            ->assertSeeHtml('data-pb-section-toggle="advanced.width"')
-            ->assertSeeHtml('data-pb-section-toggle="advanced.hide"')
-            ->assertSeeHtml('data-pb-section-toggle="style.color"')
+            ->assertSeeHtml('data-pb-section-toggle="advanced.size"')
+            ->assertSeeHtml('data-pb-section-toggle="advanced.visibility"')
+            ->assertSeeHtml('data-pb-section-toggle="style.general"')
             ->assertSeeHtml('data-pb-section-toggle="style.dark_mode"');
     }
 

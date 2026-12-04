@@ -68,7 +68,7 @@ class ImageBlockShapeTest extends TestCase
     #[Test]
     public function the_builder_offers_the_options(): void
     {
-        $names = array_map(fn ($property) => $property->name, (new ImageBlock)->getPageBuilderProperties());
+        $names = array_map(fn ($property) => $property->name, (new ImageBlock)->getOwnProperties());
 
         foreach (['aspectRatio', 'maxWidth', 'minHeight', 'focusX', 'focusY', 'flip'] as $name) {
             $this->assertContains($name, $names);

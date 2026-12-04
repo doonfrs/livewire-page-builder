@@ -70,7 +70,12 @@ property degrades to "that field disappears from the sheet" instead of breaking 
 
 Tabs and sections work the same way as in the builder: the sheet shows the same Content, Style and
 Advanced tabs (only those its fields fill, and no tab bar for one). Inside a tab every section is
-open under a plain heading; nothing folds, since the sheet holds only a few fields.
+open under a plain heading; nothing folds. Past eight fields it has a search box.
+
+On screens 640px and wider the owner can drag the sheet by its header to watch the block beside it;
+the page behind is not dimmed while it floats. Double-click the header (or its dock button) to put
+it back at the bottom. The position is remembered in the browser (`pb-sheet-pos`). Phones keep it
+docked.
 
 ### What can be written
 

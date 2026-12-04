@@ -154,7 +154,21 @@ public function getPageBuilderProperties(): array
 }
 ```
 
-`PropertySection` methods: `make($key, $label)`, `tab()`, `icon()`, `columns(1-4)`, `collapsed(bool = true)`, `visibleWhen()`, `hiddenWhen()`, `schema([...])`. Sections can be nested; `null` entries in `schema()` are skipped, so a field can be added conditionally.
+`PropertySection` methods: `make($key, $label)`, `tab()`, `icon()`, `columns(1-4)`, `collapsed(bool = true)`, `visibleWhen()`, `hiddenWhen()`, `schema([...])`. `null` entries in `schema()` are skipped, so a field can be added conditionally.
+
+A section inside a section is a **part** of it: a small label and its own columns, inside the outer section. The shared Border section is one section with three parts:
+
+```php
+PropertySection::make('border', __('Border'))->schema([
+    PropertySection::make('width', __('Border Width'))->columns(4)->schema([...]),
+    PropertySection::make('color', __('Border Color'))->columns(4)->schema([...]),
+    PropertySection::make('radius', __('Border Radius'))->columns(4)->schema([...]),
+]);
+```
+
+A single field can join a part with `->subsection($key, $label, $columns)`. Declare a part's fields together: it is drawn where its first field is.
+
+Both the panel and the live edit sheet have a search box once a block has more than eight fields. It runs in the browser over each field's label and its part's and section's labels, so clear labels are what make a field findable.
 
 A section is only a way of writing the panel. `Block::flattenProperties()` stamps each field with its tab, section and conditions and hands back a flat list, so saving, defaults (`getPropertyValues()`), live edit and anything reading properties by name never see sections. Use `getOwnProperties()` (or `getAllProperties()`) rather than `getPageBuilderProperties()` when you need the flat list.
 
@@ -183,7 +197,7 @@ A hidden field keeps its value: switching back shows what it had.
 
 - An ungrouped colour of the block's own goes to **Style**, into a "Colors" section.
 - Anything else of the block's own goes to **Content**.
-- The shared properties (section 4) already name theirs: colours, background, typography, borders, shadows, filters and dark mode on Style; size, visibility, spacing, position, transforms and lazy loading on Advanced.
+- The shared properties (section 4) already name theirs.
 
 So an existing block works unchanged; adding tabs and sections only makes its panel easier to read.
 
@@ -394,18 +408,35 @@ The abstract base class. Extend it to define entirely new property types. You mu
 
 Every block inherits a large set of shared properties from the `Block` base class. You don't declare or render them — they're injected into the property panel automatically and resolved through Tailwind 4 container queries (`@3xl` ≈ tablet, `@7xl` ≈ desktop) so the preview matches the live render.
 
-| Group | What's covered |
-|---|---|
-| **Responsive sizing** | width, height, min‑height — per mobile / tablet / desktop |
-| **Visibility** | hide on mobile / tablet / desktop; lazy‑load flag |
-| **Spacing** | padding & margin top/right/bottom/left — per breakpoint |
-| **Typography** | font size (per breakpoint), font weight, text alignment, line height, letter spacing |
-| **Color** | text color, background color |
-| **Background** | background image (URL, position, size, repeat), gradient (start, end, direction) |
-| **Borders** | width per side, color, style, radius per corner |
-| **Effects** | box shadow (preset + custom: offset x/y, blur, spread, color, inset), filter, backdrop filter |
-| **Transforms** | rotate, scale x/y, translate x/y, skew x/y — per breakpoint |
-| **Layout** | flex direction, justify, align, position, z‑index |
+They come in thirteen sections, each from its own overridable provider:
+
+| Tab | Section (key) | Provider | What's in it |
+|---|---|---|---|
+| Style | Colors (`colors`) | `getStyleProperties()` | text and background colour; they join the tab's leading Colors section after the block's own colours |
+| Style | Background (`background`) | `getBackgroundImageProperties()` | image (its position, size and repeat show once one is picked), gradient |
+| Style | Typography (`typography`) | `getTextProperties()`, `getTypographyProperties()` | alignment, text size per device, text gradient |
+| Style | Border (`border`) | `getBorderProperties()` | width and line style, colour, corners: all sides or one |
+| Style | Shadow (`shadow`) | `getBoxShadowProperties()` | preset, colour, blur, and a custom shadow's position |
+| Style | Effects (`effects`) | `getFilterProperties()`, `getBackdropFilterProperties()` | blur, drop shadow, backdrop blur |
+| Style | Dark Mode (`dark_mode`) | `getThemeProperties()` | force dark mode |
+| Advanced | Spacing (`spacing`) | `getSpacingProperties()` | padding and margin per device |
+| Advanced | Size (`size`) | `getResponsiveProperties()` | width, height, min height per device |
+| Advanced | Visibility (`visibility`) | `getVisibilityProperties()` | hide on mobile, tablet, desktop |
+| Advanced | Layout (`position`) | `getLayoutProperties()` | size in a row, position (its offsets show once it is not static), z-index, clipping |
+| Advanced | Transform (`transform`) | `getTransformProperties()` | rotate, scale, move, skew per device |
+| Advanced | Performance (`performance`) | `getPerformanceProperties()` | lazy load |
+
+A block leaves out the sections it has no use for by listing the ones it keeps:
+
+```php
+protected function sharedSections(): ?array
+{
+    // A spacer has no text to size and nothing to blur or turn.
+    return ['colors', 'background', 'border', 'spacing', 'size', 'visibility', 'position', 'performance'];
+}
+```
+
+Overriding a provider still works. It may return properties or sections; read a parent's result through `self::flattenProperties(parent::getBorderProperties())` to filter it by name.
 
 These are merged with your block's own properties on the way into the panel. If your block defines a property with the same name as a shared one, your declaration wins.
 

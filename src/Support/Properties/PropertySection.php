@@ -15,6 +15,14 @@ namespace Trinavo\LivewirePageBuilder\Support\Properties;
  *             ColorProperty::make('bentoButtonColor', __('Button')),
  *         ]);
  *
+ * A section inside a section is a labelled part of it, with its own columns, the way
+ * the Border section holds Width, Color and Corners:
+ *
+ *     PropertySection::make('border', __('Border'))->schema([
+ *         PropertySection::make('width', __('Width'))->columns(4)->schema([...]),
+ *         PropertySection::make('color', __('Color'))->columns(4)->schema([...]),
+ *     ]);
+ *
  * getPageBuilderProperties() may return sections and plain properties side by side.
  * A section is only a way of writing: Block::flattenProperties() stamps its tab, section
  * and conditions onto each field and hands back a flat list, so everything that reads
@@ -122,23 +130,37 @@ class PropertySection
     /**
      * The section's fields with its tab, section and conditions stamped on.
      *
-     * A nested section stamps its own first, so the innermost declaration wins.
+     * A section inside this one becomes a part of it (BlockProperty::subsection()); only
+     * the outermost section is a section of the panel. A field's own setGroup() or
+     * subsection() wins over what a section would stamp.
      *
      * @return array<int, BlockProperty>
      */
     public function properties(): array
     {
+        return $this->stamp(nested: false);
+    }
+
+    /**
+     * @return array<int, BlockProperty>
+     */
+    protected function stamp(bool $nested): array
+    {
         $flat = [];
 
         foreach ($this->schema as $item) {
-            $children = $item instanceof self ? $item->properties() : [$item];
+            $children = $item instanceof self ? $item->stamp(nested: true) : [$item];
 
             foreach ($children as $property) {
                 if (! $property instanceof BlockProperty) {
                     continue;
                 }
 
-                if ($property->group === null) {
+                if ($nested) {
+                    if ($property->subsection === null && $property->group === null) {
+                        $property->subsection($this->key, $this->label, $this->columns);
+                    }
+                } elseif ($property->group === null) {
                     $property->setGroup($this->key, $this->label, $this->columns, $this->icon);
                     $property->groupCollapsed = $this->collapsed;
                 }

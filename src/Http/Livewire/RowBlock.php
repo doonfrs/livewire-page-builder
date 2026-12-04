@@ -9,6 +9,7 @@ use Trinavo\LivewirePageBuilder\Services\PageBuilderService;
 use Trinavo\LivewirePageBuilder\Support\Block;
 use Trinavo\LivewirePageBuilder\Support\Properties\CheckboxProperty;
 use Trinavo\LivewirePageBuilder\Support\Properties\SelectProperty;
+use Trinavo\LivewirePageBuilder\Support\Properties\Tab;
 
 class RowBlock extends Block
 {
@@ -762,7 +763,7 @@ class RowBlock extends Block
         );
 
         return [
-            new SelectProperty(
+            (new SelectProperty(
                 name: 'flex',
                 label: __('Flex'),
                 defaultValue: 'row',
@@ -774,8 +775,8 @@ class RowBlock extends Block
                     'col-reverse' => __('Column Reverse'),
                     'grid' => __('Grid'),
                 ],
-            ),
-            new SelectProperty(
+            ))->section('layout', __('Layout'), 'heroicon-o-squares-2x2'),
+            (new SelectProperty(
                 name: 'flexWrap',
                 label: __('Flex Wrap'),
                 defaultValue: '',
@@ -785,8 +786,9 @@ class RowBlock extends Block
                     'wrap' => __('Wrap'),
                     'wrap-reverse' => __('Wrap Reverse'),
                 ],
-            ),
-            new SelectProperty(
+            ))->section('layout', __('Layout'), 'heroicon-o-squares-2x2')
+                ->hiddenWhen('flex', ['grid', 'none']),
+            (new SelectProperty(
                 name: 'justifyContent',
                 label: __('Justify Content'),
                 defaultValue: '',
@@ -799,8 +801,8 @@ class RowBlock extends Block
                     'justify-around' => __('Space Around'),
                     'justify-evenly' => __('Space Evenly'),
                 ],
-            ),
-            new SelectProperty(
+            ))->section('layout', __('Layout'), 'heroicon-o-squares-2x2'),
+            (new SelectProperty(
                 name: 'alignItems',
                 label: __('Align Items'),
                 defaultValue: '',
@@ -812,8 +814,8 @@ class RowBlock extends Block
                     'items-baseline' => __('Baseline'),
                     'items-stretch' => __('Stretch'),
                 ],
-            ),
-            new SelectProperty(
+            ))->section('layout', __('Layout'), 'heroicon-o-squares-2x2'),
+            (new SelectProperty(
                 name: 'overflowX',
                 label: __('Overflow X'),
                 defaultValue: '',
@@ -824,8 +826,10 @@ class RowBlock extends Block
                     'auto' => __('Auto'),
                     'scroll' => __('Scroll'),
                 ],
-            ),
-            new SelectProperty(
+            ))
+                ->tab(Tab::ADVANCED)
+                ->section('overflow', __('Overflow'), 'heroicon-o-arrows-pointing-out', 2),
+            (new SelectProperty(
                 name: 'overflowY',
                 label: __('Overflow Y'),
                 defaultValue: '',
@@ -836,10 +840,14 @@ class RowBlock extends Block
                     'auto' => __('Auto'),
                     'scroll' => __('Scroll'),
                 ],
-            ),
-            new CheckboxProperty('fillHeight', __("Fill the cell's height (inside another row)"), defaultValue: $this->fillHeight),
-            new CheckboxProperty('scrollbarHidden', __('Hide the scrollbar'), defaultValue: $this->scrollbarHidden),
-            new SelectProperty(
+            ))
+                ->tab(Tab::ADVANCED)
+                ->section('overflow', __('Overflow'), 'heroicon-o-arrows-pointing-out', 2),
+            (new CheckboxProperty('fillHeight', __("Fill the cell's height (inside another row)"), defaultValue: $this->fillHeight))->section('layout', __('Layout'), 'heroicon-o-squares-2x2'),
+            (new CheckboxProperty('scrollbarHidden', __('Hide the scrollbar'), defaultValue: $this->scrollbarHidden))
+                ->tab(Tab::ADVANCED)
+                ->section('overflow', __('Overflow'), 'heroicon-o-arrows-pointing-out', 2),
+            (new SelectProperty(
                 name: 'contentAlign',
                 label: __('Content Alignment'),
                 defaultValue: $this->contentAlign,
@@ -849,7 +857,7 @@ class RowBlock extends Block
                     'content-end' => __('Bottom'),
                     'content-stretch' => __('Stretch'),
                 ],
-            ),
+            ))->section('layout', __('Layout'), 'heroicon-o-squares-2x2'),
             (new SelectProperty(
                 name: 'contentWidthMobile',
                 label: __('Mobile'),
@@ -874,57 +882,57 @@ class RowBlock extends Block
                 label: __('Mobile'),
                 defaultValue: $this->gridColumnsMobile,
                 options: $columnOptions,
-            ))->setGroup('gridColumns', __('Grid columns'), 3, 'heroicon-o-squares-2x2'),
+            ))->section('layout', __('Layout'), 'heroicon-o-squares-2x2')->subsection('gridColumns', __('Grid columns'), 3)->visibleWhen('flex', 'grid'),
             (new SelectProperty(
                 name: 'gridColumnsTablet',
                 label: __('Tablet'),
                 defaultValue: $this->gridColumnsTablet,
                 options: $columnOptions,
-            ))->setGroup('gridColumns', __('Grid columns'), 3, 'heroicon-o-squares-2x2'),
+            ))->section('layout', __('Layout'), 'heroicon-o-squares-2x2')->subsection('gridColumns', __('Grid columns'), 3)->visibleWhen('flex', 'grid'),
             (new SelectProperty(
                 name: 'gridColumnsDesktop',
                 label: __('Desktop'),
                 defaultValue: $this->gridColumnsDesktop,
                 options: $columnOptions,
-            ))->setGroup('gridColumns', __('Grid columns'), 3, 'heroicon-o-squares-2x2'),
+            ))->section('layout', __('Layout'), 'heroicon-o-squares-2x2')->subsection('gridColumns', __('Grid columns'), 3)->visibleWhen('flex', 'grid'),
 
             (new SelectProperty(
                 name: 'mobileRowGap',
                 label: __('Mobile'),
                 defaultValue: $this->mobileRowGap,
                 options: ['' => __('Same as the gap')] + $gapOptions,
-            ))->setGroup('rowGap', __('Space between lines'), 3, 'heroicon-o-bars-3'),
+            ))->section('layout', __('Layout'), 'heroicon-o-squares-2x2')->subsection('rowGap', __('Space between lines'), 3),
             (new SelectProperty(
                 name: 'tabletRowGap',
                 label: __('Tablet'),
                 defaultValue: $this->tabletRowGap,
                 options: ['' => __('Same as the gap')] + $gapOptions,
-            ))->setGroup('rowGap', __('Space between lines'), 3, 'heroicon-o-bars-3'),
+            ))->section('layout', __('Layout'), 'heroicon-o-squares-2x2')->subsection('rowGap', __('Space between lines'), 3),
             (new SelectProperty(
                 name: 'desktopRowGap',
                 label: __('Desktop'),
                 defaultValue: $this->desktopRowGap,
                 options: ['' => __('Same as the gap')] + $gapOptions,
-            ))->setGroup('rowGap', __('Space between lines'), 3, 'heroicon-o-bars-3'),
+            ))->section('layout', __('Layout'), 'heroicon-o-squares-2x2')->subsection('rowGap', __('Space between lines'), 3),
 
             (new SelectProperty(
                 name: 'mobileGap',
                 label: __('Mobile'),
                 defaultValue: $this->mobileGap,
                 options: $gapOptions,
-            ))->setGroup('gap', __('Gap'), 3, 'heroicon-o-rectangle-group'),
+            ))->section('layout', __('Layout'), 'heroicon-o-squares-2x2')->subsection('gap', __('Gap'), 3),
             (new SelectProperty(
                 name: 'tabletGap',
                 label: __('Tablet'),
                 defaultValue: $this->tabletGap,
                 options: $gapOptions,
-            ))->setGroup('gap', __('Gap'), 3, 'heroicon-o-rectangle-group'),
+            ))->section('layout', __('Layout'), 'heroicon-o-squares-2x2')->subsection('gap', __('Gap'), 3),
             (new SelectProperty(
                 name: 'desktopGap',
                 label: __('Desktop'),
                 defaultValue: $this->desktopGap,
                 options: $gapOptions,
-            ))->setGroup('gap', __('Gap'), 3, 'heroicon-o-rectangle-group'),
+            ))->section('layout', __('Layout'), 'heroicon-o-squares-2x2')->subsection('gap', __('Gap'), 3),
         ];
     }
 

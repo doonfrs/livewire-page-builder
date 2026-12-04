@@ -3,6 +3,7 @@
 namespace Trinavo\LivewirePageBuilder\Blocks;
 
 use Trinavo\LivewirePageBuilder\Support\Block;
+use Trinavo\LivewirePageBuilder\Support\Properties\Tab;
 
 class Spacer extends Block
 {
@@ -23,6 +24,22 @@ class Spacer extends Block
     public $tabletMinHeight = null;
 
     public $desktopMinHeight = null;
+
+    /**
+     * Empty space: no text, nothing to blur or turn.
+     */
+    protected function sharedSections(): ?array
+    {
+        return ['colors', 'background', 'border', 'spacing', 'size', 'visibility', 'position', 'performance'];
+    }
+
+    /**
+     * Its height is the one thing a spacer is for, so its size comes first, on Content.
+     */
+    protected function getResponsiveProperties(): array
+    {
+        return array_map(fn ($property) => $property->tab(Tab::CONTENT), self::flattenProperties(parent::getResponsiveProperties()));
+    }
 
     public function getPageBuilderLabel(): string
     {

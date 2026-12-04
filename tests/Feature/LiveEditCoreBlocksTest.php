@@ -79,7 +79,11 @@ class LiveEditCoreBlocksTest extends TestCase
         $tabs = $component->viewData('tabs');
         $this->assertSame(['content', 'style'], array_keys($tabs));
         $this->assertSame(['content'], array_column($tabs['content']['sections']['general']['properties'], 'name'));
-        $this->assertSame(['text', 'color', 'font'], array_keys($tabs['style']['sections']));
+        // Colors first, then Typography: its alignment, then the text size by device.
+        $this->assertSame(['general', 'typography'], array_keys($tabs['style']['sections']));
+        $typography = $tabs['style']['sections']['typography']['parts'];
+        $this->assertSame([null, __('Text Size')], array_column($typography, 'label'));
+        $this->assertSame(['mobileFontSize', 'tabletFontSize', 'desktopFontSize'], array_column($typography[1]['properties'], 'name'));
         $component->assertSeeHtml('data-pb-tab="content"')->assertSeeHtml('data-pb-tab="style"');
     }
 

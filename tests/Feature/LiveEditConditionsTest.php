@@ -58,7 +58,7 @@ class LiveEditConditionsTest extends TestCase
             ->call('openBlock', ['page' => 'home', 'theme' => $this->theme->id, 'path' => ['row-1', 'block-1']])
             ->assertSee('Mode')
             ->assertSee('Fancy note')
-            ->assertSeeHtml('x-show="passes(');
+            ->assertSeeHtml('x-show="shown(');
 
         $state = $component->viewData('state');
         $fancyNote = $state['fields']['content.look'][1]; // mode, fancyNote, ...
@@ -97,6 +97,27 @@ class LiveEditConditionsTest extends TestCase
             ->html();
 
         $this->assertStringNotContainsString('x-on:click="toggle(', $html);
+    }
+
+    /*
+     * Pinned to the bottom, the sheet covered the block being edited. It can be dragged
+     * aside by its header (not on phones, where floating covers more than it shows), and
+     * the page behind is not dimmed while it floats. All in the browser.
+     */
+    #[Test]
+    public function the_sheet_can_be_dragged_by_its_header_and_docked_again(): void
+    {
+        $html = Livewire::test(LiveEdit::class)
+            ->call('openBlock', ['page' => 'home', 'theme' => $this->theme->id, 'path' => ['row-1', 'block-1']])
+            ->html();
+
+        $this->assertStringContainsString('data-pb-sheet-handle', $html);
+        $this->assertStringContainsString('x-on:pointerdown="startDrag($event)"', $html);
+        $this->assertStringContainsString('x-on:dblclick="dock()"', $html);
+        $this->assertStringContainsString('data-pb-sheet-dock', $html);
+        $this->assertStringContainsString("matchMedia('(min-width: 640px)')", $html);
+        $this->assertStringContainsString("floating() ? 'bg-transparent' : 'bg-black/40'", $html);
+        $this->assertStringNotContainsString('wire:click="startDrag', $html);
     }
 
     #[Test]
