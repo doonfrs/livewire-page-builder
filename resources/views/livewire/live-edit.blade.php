@@ -113,11 +113,16 @@
                  says so through BlockProperty::needsRoom(), which opens the sheet tall instead;
                  75dvh rather than full height so a quarter of the page is still there to look at.
                  Both caps are written out as whole class names because the host's Tailwind scans
-                 this file - a class assembled from pieces would silently not exist. --}}
+                 this file - a class assembled from pieces would silently not exist.
+
+                 Its own text colour and colour scheme: the store's theme can be dark while the
+                 sheet stays light (a daisyUI dark theme is not the `dark` class), and fields
+                 that inherit would draw the theme's light text, and the browser's dark controls,
+                 on a white sheet. --}}
             <div x-show="show" x-cloak x-ref="sheet" data-pb-sheet
                 :style="floating() ? `inset: auto; left: ${pos.x}px; top: ${pos.y}px; margin: 0` : ''"
                 :class="floating() ? 'rounded-b-2xl' : ''"
-                class="pb-live-compact fixed inset-x-0 bottom-0 z-[101] mx-auto flex {{ $needsRoom ? 'max-h-[75dvh]' : 'max-h-[40dvh]' }} w-full max-w-md flex-col rounded-t-2xl bg-white shadow-2xl dark:bg-gray-900"
+                class="pb-live-compact fixed inset-x-0 bottom-0 z-[101] mx-auto flex {{ $needsRoom ? 'max-h-[75dvh]' : 'max-h-[40dvh]' }} w-full max-w-md flex-col rounded-t-2xl bg-white text-gray-900 shadow-2xl scheme-light dark:bg-gray-900 dark:text-gray-100 dark:scheme-dark"
                 x-transition:enter="transition ease-out duration-200"
                 x-transition:enter-start="translate-y-full" x-transition:enter-end="translate-y-0"
                 x-transition:leave="transition ease-in duration-150"

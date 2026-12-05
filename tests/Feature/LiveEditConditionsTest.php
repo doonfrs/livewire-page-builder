@@ -116,6 +116,8 @@ class LiveEditConditionsTest extends TestCase
         $this->assertStringContainsString('x-on:dblclick="dock()"', $html);
         $this->assertStringContainsString('data-pb-sheet-dock', $html);
         $this->assertStringContainsString('data-pb-search-toggle', $html);
+        // A dark store theme must not leave its light text and dark controls on the light sheet.
+        $this->assertStringContainsString('bg-white text-gray-900 shadow-2xl scheme-light', $html);
         $this->assertStringContainsString("matchMedia('(min-width: 640px)')", $html);
         $this->assertStringContainsString("floating() ? 'bg-transparent' : 'bg-black/40'", $html);
         $this->assertStringNotContainsString('wire:click="startDrag', $html);
