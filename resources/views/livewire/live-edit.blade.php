@@ -21,7 +21,11 @@
                 floating() { return this.pos !== null && this.canFloat(); },
                 initPosition() {
                     try { this.pos = JSON.parse(localStorage.getItem('pb-sheet-pos') || 'null'); } catch (e) { this.pos = null; }
-                    this.$watch('show', (open) => open && this.$nextTick(() => this.clamp()));
+                    /* Shown again, the sheet opens at the top of its fields, not where it was closed. */
+                    this.$watch('show', (open) => open && this.$nextTick(() => {
+                        this.clamp();
+                        this.$refs.sheet.querySelector('[data-pb-scroll]')?.scrollTo(0, 0);
+                    }));
                 },
                 startDrag(e) {
                     if (! this.canFloat() || e.button !== 0 || e.target.closest('button, a, input, select, textarea')) return;

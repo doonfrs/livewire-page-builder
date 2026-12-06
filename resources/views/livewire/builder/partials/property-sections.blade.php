@@ -46,7 +46,11 @@
             const open = {};
             (saved ? saved.open : state.open).forEach((id) => open[id] = true);
             this.open = open;
+            {{-- A new selection starts at the top, not where the last block was left. --}}
+            this.top();
+            this.$nextTick(() => this.top());
         },
+        top() { if (this.$refs.scroll) this.$refs.scroll.scrollTop = 0; },
         recall() {
             try { return JSON.parse(localStorage.getItem(this.storageKey) || '{}'); } catch (e) { return this.memory; }
         },
@@ -56,7 +60,7 @@
             this.memory = all;
             try { localStorage.setItem(this.storageKey, JSON.stringify(all)); } catch (e) {}
         },
-        setTab(tab) { this.tab = tab; this.remember(); },
+        setTab(tab) { this.tab = tab; this.top(); this.remember(); },
         toggle(id) { this.open[id] = !this.open[id]; this.remember(); },
         expandAll() { (this.tabs[this.tab] || []).forEach((id) => this.open[id] = true); this.remember(); },
         collapseAll() { (this.tabs[this.tab] || []).forEach((id) => this.open[id] = false); this.remember(); },
@@ -121,7 +125,7 @@
         </div>
     @endif
 
-    <div class="min-h-0 flex-1 overflow-y-auto {{ $scrollClass ?? '' }}">
+    <div x-ref="scroll" data-pb-scroll class="min-h-0 flex-1 overflow-y-auto {{ $scrollClass ?? '' }}">
         <div wire:key="pb-body-{{ $selection }}">
             {{-- Seeds the script above; a new selection brings a new key, so this runs again. --}}
             <div hidden x-init="seed(@js($state + ['searchable' => $searchable]))"></div>
