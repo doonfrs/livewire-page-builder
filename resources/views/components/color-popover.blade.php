@@ -214,12 +214,15 @@
                                  editor's own panel. --}}
                             <div {!! $themeAttributes !!} class="grid grid-cols-4 gap-1 rounded-sm">
                                 <template x-for="color in group.colors" :key="color">
-                                    <button type="button" @click="pick(color)"
-                                        class="flex flex-col items-center p-1 rounded border border-gray-200 dark:border-gray-700 transition-all hover:bg-gray-50 dark:hover:bg-gray-700"
+                                    {{-- min-w-0: a grid item is otherwise as wide as its longest word, and
+                                         "secondary-content" ran over the next swatch. The name wraps at its
+                                         hyphen instead, inside its own swatch. --}}
+                                    <button type="button" @click="pick(color)" :title="color"
+                                        class="flex min-w-0 flex-col items-center p-1 rounded border border-gray-200 dark:border-gray-700 transition-all hover:bg-gray-50 dark:hover:bg-gray-700"
                                         :class="{ 'ring-2 ring-blue-500': color === currentValue }">
                                         <div class="w-full h-5 rounded-sm border border-gray-300 dark:border-gray-600"
                                             :class="'bg-' + color"></div>
-                                        <span class="text-[10px] mt-1 truncate" x-text="color"></span>
+                                        <span dir="ltr" class="mt-1 w-full text-center text-[10px] leading-tight wrap-anywhere" x-text="color"></span>
                                     </button>
                                 </template>
                             </div>
