@@ -279,7 +279,7 @@
 
                                     <!-- Recursive Block List -->
                                     <template x-for="item in getAllNestedBlocks(row.blocks)" :key="item.block.id">
-                                        <div x-show="item.visible" :style="`margin-left: ${item.indent}px`" class="my-2">
+                                        <div x-show="item.visible" :style="{ marginLeft: item.indent + 'px' }" class="my-2">
                                             <!-- Nested Row -->
                                             <template x-if="item.hasNested">
                                                 <div>

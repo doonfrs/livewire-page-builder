@@ -19,6 +19,17 @@
                 drag: null,
                 canFloat() { return window.matchMedia('(min-width: 640px)').matches; },
                 floating() { return this.pos !== null && this.canFloat(); },
+                /*
+                 * An object, never a string: a string replaces the whole style attribute, and
+                 * with it the display: none that keeps the closed sheet hidden, so the sheet
+                 * appeared, empty, at the first window resize. Each side by its own name, not
+                 * `inset`, so docking takes all four back off.
+                 */
+                floatStyle() {
+                    return this.floating()
+                        ? { left: this.pos.x + 'px', top: this.pos.y + 'px', right: 'auto', bottom: 'auto', margin: '0' }
+                        : {};
+                },
                 initPosition() {
                     try { this.pos = JSON.parse(localStorage.getItem('pb-sheet-pos') || 'null'); } catch (e) { this.pos = null; }
                     /* Shown again, the sheet opens at the top of its fields, not where it was closed. */
@@ -47,7 +58,7 @@
                 },
                 {{-- Keeps the header on screen, so the sheet can always be dragged back. --}}
                 clamp() {
-                    if (! this.pos || ! this.$refs.sheet) return;
+                    if (! this.show || ! this.pos || ! this.$refs.sheet) return;
                     const box = this.$refs.sheet.getBoundingClientRect();
                     this.pos = {
                         x: Math.min(Math.max(0, this.pos.x), Math.max(0, window.innerWidth - box.width)),
@@ -124,7 +135,7 @@
                  that inherit would draw the theme's light text, and the browser's dark controls,
                  on a white sheet. --}}
             <div x-show="show" x-cloak x-ref="sheet" data-pb-sheet
-                :style="floating() ? `inset: auto; left: ${pos.x}px; top: ${pos.y}px; margin: 0` : ''"
+                :style="floatStyle()"
                 :class="floating() ? 'rounded-b-2xl' : ''"
                 class="pb-live-compact fixed inset-x-0 bottom-0 z-[101] mx-auto flex {{ $needsRoom ? 'max-h-[75dvh]' : 'max-h-[40dvh]' }} w-full max-w-md flex-col rounded-t-2xl bg-white text-gray-900 shadow-2xl scheme-light dark:bg-gray-900 dark:text-gray-100 dark:scheme-dark"
                 x-transition:enter="transition ease-out duration-200"
