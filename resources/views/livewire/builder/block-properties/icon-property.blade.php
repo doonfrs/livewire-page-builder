@@ -37,7 +37,8 @@
              localSelectedStyle: $wire.entangle('selectedStyle'),
              localSelectedSet: $wire.entangle('selectedSet')
          }"
-         class="modal modal-open"
+         class="modal"
+         :class="{ 'modal-open': modalOpen }"
          @click.self="modalOpen = false; $wire.call('closeModal')">
         <div class="modal-box max-w-4xl max-h-[90vh] p-0 flex flex-col" @click.stop>
                 <!-- Modal Header -->

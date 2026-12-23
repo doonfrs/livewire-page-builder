@@ -4,9 +4,16 @@
             $currentTheme = collect($themes)->firstWhere('id', $previewThemeId);
         @endphp
 
-        <div class="fixed top-0 left-0 right-0 z-[9999] bg-gray-900 text-white shadow-lg">
-            <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-                <div class="flex flex-wrap items-center justify-between py-2 sm:py-3 gap-2 sm:gap-4">
+        {{-- The bar's height, for whatever the host pins to the top of its pages (a fixed
+             header, a sticky menu): `top: var(--page-builder-preview-bar-height, 0px)`. --}}
+        <style>
+            :root { --page-builder-preview-bar-height: 48px; }
+            @media (min-width: 40rem) { :root { --page-builder-preview-bar-height: 52px; } }
+        </style>
+
+        <div class="fixed top-0 left-0 right-0 z-[9999] bg-gray-900 text-white shadow-lg" style="height: var(--page-builder-preview-bar-height)">
+            <div class="max-w-7xl mx-auto h-full px-3 sm:px-6 lg:px-8">
+                <div class="flex h-full items-center justify-between gap-2 sm:gap-4">
                     <div class="flex items-center gap-2 sm:gap-3 min-w-0 flex-1 sm:flex-initial">
                         <x-heroicon-o-eye class="w-5 h-5 shrink-0" />
                         <span class="font-medium hidden sm:inline">
@@ -41,7 +48,7 @@
         </div>
 
         <!-- Spacer to prevent content from being hidden under fixed bar -->
-        <div class="h-[48px] sm:h-[52px]"></div>
+        <div style="height: var(--page-builder-preview-bar-height)"></div>
     @endif
 
     @script
