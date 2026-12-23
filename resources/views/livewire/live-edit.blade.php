@@ -105,6 +105,8 @@
             x-on:pb-live-preview.window="applyPreview($event.detail)"
             {{-- Escape is the keyboard spelling of Cancel, so it reverts the same way. --}}
             x-on:keydown.escape.window="if (show) $wire.close()"
+            {{-- And so is the phone's back button, in a host that has the directive (docs/live-edit.md). --}}
+            x-back-layer="{ open: show, close: () => $wire.close() }"
             {{-- Shipped once for the sheet's one colour palette (<x-page-builder::color-popover>). --}}
             data-pb-palette="{{ json_encode($palette) }}"
             style="font-size:initial">

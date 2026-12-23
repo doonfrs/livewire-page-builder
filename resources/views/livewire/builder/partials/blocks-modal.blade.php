@@ -1,5 +1,5 @@
 <!-- Modal for Adding Block -->
-<div class="fixed inset-0 z-52 flex items-center justify-center bg-black/40" x-data="{
+<div class="fixed inset-0 z-52 flex items-center justify-center bg-black/40" x-back-layer="{ open: true, close: () => $wire.closeBlockModal() }" x-data="{
     blockFilter: '',
     selectedCategory: '',
     allBlocks: @js($allBlocks),

@@ -8,7 +8,8 @@
         x-transition:leave="transition ease-in duration-150"
         x-transition:leave-start="opacity-100"
         x-transition:leave-end="opacity-0"
-        @keydown.escape.window="if (show) $wire.closeThemeSettingsModal()">
+        @keydown.escape.window="if (show) $wire.closeThemeSettingsModal()"
+        x-back-layer="{ open: show, close: () => $wire.closeThemeSettingsModal() }">
         <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-lg p-6 relative max-h-[90vh] overflow-y-auto"
             @click.outside="$wire.closeThemeSettingsModal()"
             x-transition:enter="transition ease-out duration-200"

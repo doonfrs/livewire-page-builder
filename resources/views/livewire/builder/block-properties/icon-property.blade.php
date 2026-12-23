@@ -32,6 +32,7 @@
 
     <!-- Icon Picker Modal -->
     <div x-show="modalOpen"
+         x-back-layer="{ open: modalOpen, close: () => { modalOpen = false; $wire.call('closeModal') } }"
          x-cloak
          x-data="{
              localSelectedStyle: $wire.entangle('selectedStyle'),

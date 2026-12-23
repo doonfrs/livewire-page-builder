@@ -1,6 +1,7 @@
 <!-- Layouts Modal -->
 <div x-data="{ confirmLayout: null }"
     x-show="$wire.showLayoutsModal"
+    x-back-layer="{ open: $wire.showLayoutsModal, close: () => { $wire.set('showLayoutsModal', false); confirmLayout = null } }"
     class="fixed inset-0 z-52 flex items-center justify-center bg-black/40"
     style="display: none;">
     <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-lg p-8 relative"

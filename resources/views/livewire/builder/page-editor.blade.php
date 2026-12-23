@@ -643,6 +643,7 @@
 
         <!-- Copy Confirmation Modal -->
         <div x-show="showCopyConfirmationModal"
+            x-back-layer="{ open: showCopyConfirmationModal, close: () => showCopyConfirmationModal = false }"
             class="fixed inset-0 z-53 flex items-center justify-center bg-black/40" style="display: none;"
             @click.outside="showCopyConfirmationModal = false">
             <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-md p-6 relative">
@@ -688,6 +689,7 @@
         @if ($canTransferThemes)
         <!-- Import Theme Confirmation Modal -->
         <div x-show="showImportConfirmModal"
+            x-back-layer="{ open: showImportConfirmModal, close: () => showImportConfirmModal = false }"
             class="fixed inset-0 z-53 flex items-center justify-center bg-black/40" style="display: none;"
             x-cloak
             @keydown.escape.window="showImportConfirmModal = false">
@@ -727,6 +729,7 @@
 
         <!-- Import Theme File Modal -->
         <div x-show="showImportFileModal" x-cloak
+            x-back-layer="{ open: showImportFileModal, close: () => { showImportFileModal = false; $wire.set('importFile', null) } }"
             class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true"
             @keydown.escape.window="showImportFileModal = false; $wire.set('importFile', null)">
             <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
@@ -812,7 +815,7 @@
         <!-- Page Selection Modal for Import -->
         @if ($showPageSelectionModal)
             <div class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog"
-                aria-modal="true">
+                aria-modal="true" x-back-layer="{ open: true, close: () => $wire.closePageSelectionModal() }">
                 <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
                     <div class="fixed inset-0 bg-gray-500/75 transition-opacity" aria-hidden="true"></div>
                     <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
@@ -956,7 +959,7 @@
         <!-- Theme Selector Modal -->
         @if ($showThemeSelector)
             <div class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog"
-                aria-modal="true">
+                aria-modal="true" x-back-layer="{ open: true, close: () => $wire.closeThemeSelector() }">
                 <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
                     <div class="fixed inset-0 bg-gray-500/75 transition-opacity" aria-hidden="true"></div>
                     <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
@@ -1049,6 +1052,7 @@
             <!-- Properties Panel: desktop in-flow sidebar (lg+) via :class; mobile docked bottom sheet (<lg) via x-show. -->
             <!-- Non-modal: no backdrop, closes only via the X in its header; canvas stays interactive. -->
             <aside x-show="propertiesPanelOpen || ! isMobile()" :class="propertiesPanelOpen ? '' : 'lg:hidden'"
+                x-back-layer="{ open: propertiesPanelOpen && isMobile(), close: () => propertiesPanelOpen = false }"
                 x-transition:enter="transition ease-out duration-200"
                 x-transition:enter-start="translate-y-full lg:translate-y-0" x-transition:enter-end="translate-y-0"
                 x-transition:leave="transition ease-in duration-150" x-transition:leave-start="translate-y-0"

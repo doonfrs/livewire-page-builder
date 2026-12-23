@@ -1,6 +1,7 @@
 <!-- Delete Confirmation Modal -->
 <template x-teleport="body">
     <div x-show="showDeleteModal"
+        x-back-layer="{ open: showDeleteModal, close: () => showDeleteModal = false }"
         x-init="$watch('showDeleteModal', value => {
             if (value) {
                 $nextTick(() => $refs.deleteButton?.focus());

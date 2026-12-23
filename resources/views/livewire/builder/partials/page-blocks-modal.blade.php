@@ -1,5 +1,6 @@
 <!-- Modal for Page Blocks -->
 <div class="fixed inset-0 z-52 flex items-center justify-center bg-black/40"
+    x-back-layer="{ open: true, close: () => $wire.closePageBlocksModal() }"
     x-data="{
     blockFilter: '',
     allBlocks: @js($allPageBlocks),

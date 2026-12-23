@@ -259,7 +259,7 @@
         </div>
 
         <!-- Delete Confirmation Modal -->
-        <div x-data="{ show: $wire.entangle('showDeleteModal') }" class="modal" :class="show && 'modal-open'"
+        <div x-data="{ show: $wire.entangle('showDeleteModal') }" x-back-layer="{ open: show, close: () => show = false }" class="modal" :class="show && 'modal-open'"
             role="dialog" aria-modal="true" aria-labelledby="delete-theme-title">
             <div class="modal-box">
                 <h3 class="text-lg font-semibold" id="delete-theme-title">{{ __('Delete Theme') }}</h3>

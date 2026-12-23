@@ -287,6 +287,12 @@ column. Two people editing the same page at the same moment can overwrite each o
 it, so losing them to a stray click would be expensive; leaving is a deliberate choice between
 Cancel and Save. Escape is the keyboard spelling of Cancel and reverts the same way.
 
+**The phone's back button.** The sheet and the windows of the builder carry an optional Alpine
+directive, `x-back-layer="{ open, close }"`: whether the window is open, and what closes it. The
+package does not ship it, and without one the attribute does nothing. A host that wants Back to close
+the top window instead of leaving the page registers a directive of that name: while `open` is true
+it holds a history entry, and on `popstate` it calls `close`.
+
 ---
 
 ## 6. Custom property widgets

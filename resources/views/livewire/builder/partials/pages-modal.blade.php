@@ -1,5 +1,6 @@
 <!-- Pages Modal -->
 <div x-show="{{ isset($modalMode) && $modalMode === 'copy' ? 'showCopyFromModal' : 'showPagesModal' }}"
+    x-back-layer="{ open: {{ isset($modalMode) && $modalMode === 'copy' ? 'showCopyFromModal' : 'showPagesModal' }}, close: () => {{ isset($modalMode) && $modalMode === 'copy' ? 'showCopyFromModal' : 'showPagesModal' }} = false }"
     class="fixed inset-0 z-52 flex items-center justify-center bg-black/40" style="display: none;" x-data="{ pageFilter: '' }">
     <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-lg p-8 relative"
         @click.outside="{{ isset($modalMode) && $modalMode === 'copy' ? 'showCopyFromModal = false' : 'showPagesModal = false' }}">
